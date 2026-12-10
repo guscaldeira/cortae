@@ -16,6 +16,15 @@ public class Barbearia {
     @Column(nullable = false)
     private String nomeBarbearia;
 
+    @Column(nullable = false, length = 20)
+    private String telefone;
+
+    @Column(nullable = false)
+    private String horarioFuncionamento;
+
+    @Column(length = 250)
+    private String descricao;
+
     private String cnpj;
 
     @Column(nullable = false)

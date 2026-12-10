@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortaê | Cadastre sua barbearia</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/onboarding.css}">
+</head>
+<body class="pagina-onboarding">
+    <main class="onboarding">
+        <section class="onboarding-card" aria-labelledby="onboarding-titulo">
+            
+            <header class="onboarding-cabecalho">
+                <span class="onboarding-selo">
+                    <span class="onboarding-selo__ponto" aria-hidden="true"></span>
+                    Passo inicial único
+                </span>
+                <h1 class="onboarding-titulo" id="onboarding-titulo">Vamos configurar sua barbearia</h1>
+                <p class="onboarding-subtitulo">
+                    Essas informações personalizam o seu portal de clientes, comprovantes e página de agendamentos online.
+                </p>
+            </header>
+
+            <form class="onboarding-form" th:action="@{/onboarding/barbearia}" th:object="${barbearia}" method="post">
+
+                <p class="onboarding-erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
+
+                <div class="onboarding-campo">
+                    <span class="onboarding-label">
+                        Logo da barbearia <span class="onboarding-label__opcional">(opcional)</span>
+                    </span>
+                    <div class="onboarding-upload" aria-disabled="true" title="Funcionalidade em breve">
+                        <div class="onboarding-upload__previa">
+                            <i class="bi bi-camera" aria-hidden="true"></i>
+                        </div>
+                        <div class="onboarding-upload__texto">
+                            <p class="onboarding-upload__titulo">Upload de logo em breve</p>
+                            <p class="onboarding-upload__ajuda">PNG, JPG ou SVG de até 5MB. Recomendamos formato quadrado (ex: 500x500px).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="onboarding-grade onboarding-grade--2">
+                    <div class="onboarding-campo">
+                        <label class="onboarding-label" th:for="*{nomeBarbearia}">
+                            Nome da barbearia <span class="onboarding-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <input class="onboarding-input" type="text" th:field="*{nomeBarbearia}" placeholder="Ex: Dom Navalha Studio" maxlength="100" autocomplete="organization" required>
+                    </div>
+                    <div class="onboarding-campo">
+                        <label class="onboarding-label" th:for="*{telefone}">Telefone / WhatsApp <span class="onboarding-obrigatorio" aria-hidden="true">*</span></label>
+                        <input class="onboarding-input" type="tel" th:field="*{telefone}" placeholder="(11) 99876-5432" maxlength="15" minlength="14" autocomplete="tel" required>
+                    </div>
+                </div>
+
+                <div class="onboarding-secao" role="group" aria-labelledby="onboarding-endereco-titulo">
+                    <div class="onboarding-secao__topo">
+                        <span class="onboarding-label" id="onboarding-endereco-titulo">Endereço da barbearia <span class="onboarding-obrigatorio" aria-hidden="true">*</span>
+                        </span>
+                        <span class="onboarding-dica">Localização visível para seus clientes</span>
+                    </div>
+
+                    <div class="onboarding-grade onboarding-grade--3">
+                        <div class="onboarding-campo onboarding-campo--compacto">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{cep}">CEP *</label>
+                            <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{cep}" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" pattern="[0-9]{5}-?[0-9]{3}" required>
+                        </div>
+                        <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-2">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{rua}">Rua / Avenida *</label>
+                            <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{rua}" placeholder="Av. Paulista" maxlength="120" autocomplete="address-line1" required>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-grade onboarding-grade--3">
+                        <div class="onboarding-campo onboarding-campo--compacto">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{numero}">Número *</label>
+                            <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{numero}" placeholder="1234, Sala 02" maxlength="20" required>
+                        </div>
+                        <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-2">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{bairro}">Bairro *</label>
+                            <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{bairro}" placeholder="Bela Vista" maxlength="80" required>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-grade onboarding-grade--4">
+                        <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-3">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{cidade}">Cidade *</label>
+                            <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{cidade}" placeholder="São Paulo" maxlength="80" autocomplete="address-level2" required>
+                        </div>
+                        <div class="onboarding-campo onboarding-campo--compacto">
+                            <label class="onboarding-label onboarding-label--menor" th:for="*{estado}">Estado (UF) *</label>
+                            <input class="onboarding-input onboarding-input--compacto onboarding-input--centro" type="text" th:field="*{estado}" placeholder="SP" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="address-level1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="onboarding-secao">
+                    <label class="onboarding-label" th:for="*{horarioFuncionamento}">Horário de funcionamento <span class="onboarding-obrigatorio" aria-hidden="true">*</span></label>
+                    <div class="onboarding-input-icone">
+                        <input class="onboarding-input" type="text" th:field="*{horarioFuncionamento}" placeholder="Ex: Terça a Sábado, das 09h às 20h" maxlength="120" aria-describedby="horario-ajuda" required>
+                        <i class="bi bi-clock" aria-hidden="true"></i>
+                    </div>
+                    <p class="onboarding-dica" id="horario-ajuda">Você poderá definir horários específicos por barbeiro ou pausas para almoço mais adiante.</p>
+                </div>
+
+                <div class="onboarding-secao">
+                    <div class="onboarding-secao__topo">
+                        <label class="onboarding-label" th:for="*{descricao}">Breve descrição <span class="onboarding-label__opcional">(opcional)</span></label>
+                        <span class="onboarding-dica onboarding-dica--menor">Até 250 caracteres</span>
+                    </div>
+                    <textarea class="onboarding-input onboarding-input--area" th:field="*{descricao}" rows="3" maxlength="250" placeholder="Ex: Barbearia clássica com foco em cortes de precisão, toalha quente e atendimento com café artesanal."></textarea>
+                </div>
+
+                <div class="onboarding-acoes">
+                    <button type="submit" class="onboarding-botao">Concluir cadastro e ir para o dashboard<i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                    <p class="onboarding-nota"><i class="bi bi-shield-check" aria-hidden="true"></i>Seus dados podem ser editados a qualquer momento em “Customização”</p>
+                </div>
+            </form>
+        </section>
+    </main>
+    
+    <script th:src="@{/js/onboarding.js}"></script>
+</body>
+</html>
