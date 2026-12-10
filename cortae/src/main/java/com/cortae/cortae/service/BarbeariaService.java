@@ -20,10 +20,9 @@ public class BarbeariaService {
         Long usuarioId = novaBarbearia.getUsuario().getId();
 
         Optional<Barbearia> barbeariaExistente = barbeariaRepository.findByUsuarioId(usuarioId);
-    
-        if (barbeariaExistente.isPresent()) {
-        throw new RuntimeException("Esse usuário já possuiu uma barbearia cadastrada.");
 
+        if (barbeariaExistente.isPresent()) {
+            throw new RuntimeException("Esse usuário já possui uma barbearia cadastrada.");
         }
 
         return barbeariaRepository.save(novaBarbearia);
@@ -42,6 +41,9 @@ public class BarbeariaService {
         Barbearia barbearia = barbeariaRepository.findById(id).orElseThrow(() -> new RuntimeException("Barbearia não encontrada."));
 
         barbearia.setNomeBarbearia(dadosAtualizados.getNomeBarbearia());
+        barbearia.setTelefone(dadosAtualizados.getTelefone());
+        barbearia.setHorarioFuncionamento(dadosAtualizados.getHorarioFuncionamento());
+        barbearia.setDescricao(dadosAtualizados.getDescricao());
         barbearia.setCnpj(dadosAtualizados.getCnpj());
         barbearia.setCep(dadosAtualizados.getCep());
         barbearia.setRua(dadosAtualizados.getRua());
