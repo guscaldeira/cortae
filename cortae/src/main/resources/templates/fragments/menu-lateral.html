@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <aside class="menu-lateral" th:fragment="menu(ativo)" aria-label="Menu principal">
+        <div>
+            <div class="menu-lateral__marca">
+                <div class="menu-lateral__avatar" aria-hidden="true">
+                    <img th:if="${barbearia.logoUrl != null}" th:src="${barbearia.logoUrl}" alt="">
+                    <span th:unless="${barbearia.logoUrl != null}" th:text="${#strings.substring(barbearia.nomeBarbearia, 0, 1)}">C</span>
+                </div>
+                <div>
+                    <p class="menu-lateral__nome">Cortaê</p>
+                    <p class="menu-lateral__barbearia" th:text="${barbearia.nomeBarbearia}">Minha barbearia</p>
+                </div>
+            </div>
+
+            <nav class="menu-lateral__nav">
+                <a class="menu-link" th:classappend="${ativo == 'visao-geral'} ? 'menu-link--ativo'" th:href="@{/dashboard}"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Visão geral</a>
+                <a class="menu-link" th:classappend="${ativo == 'agendamentos'} ? 'menu-link--ativo'" href="#"><i class="bi bi-calendar-check" aria-hidden="true"></i>Agendamentos</a>
+                <a class="menu-link" th:classappend="${ativo == 'equipe'} ? 'menu-link--ativo'" href="#"><i class="bi bi-person-badge" aria-hidden="true"></i>Equipe</a>
+                <a class="menu-link" th:classappend="${ativo == 'clientes'} ? 'menu-link--ativo'" href="#"><i class="bi bi-people" aria-hidden="true"></i>Clientes</a>
+                <a class="menu-link" th:classappend="${ativo == 'analise'} ? 'menu-link--ativo'" href="#"><i class="bi bi-graph-up" aria-hidden="true"></i>Análise de dados</a>
+            </nav>
+        </div>
+
+        <div class="menu-lateral__rodape">
+            <a class="menu-botao-novo" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i>Novo Agendamento</a>
+            <a class="menu-link" href="#"><i class="bi bi-question-circle" aria-hidden="true"></i>Suporte</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="menu-link"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+            </form>
+        </div>
+    </aside>
+</body>
+</html>

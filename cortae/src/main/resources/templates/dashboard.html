@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortaê | Visão geral</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/app-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body class="pagina-app">
+    <div th:replace="~{fragments/menu-lateral :: menu('visao-geral')}"></div>
+
+    <main class="app-conteudo">
+        <div class="app-conteudo__interno">
+
+            <header class="dashboard-cabecalho">
+                <div>
+                    <h1 class="dashboard-titulo">Visão geral</h1>
+                    <p class="dashboard-subtitulo">Bem-vindo de volta! Aqui está um resumo da <strong th:text="${barbearia.nomeBarbearia}">sua barbearia</strong>.</p>
+                </div>
+                <button type="button" class="dashboard-botao-secundario" disabled title="Em breve"><i class="bi bi-download" aria-hidden="true"></i>Exportar relatório</button>
+            </header>
+
+            <section class="dashboard-metricas" aria-label="Resumo do dia">
+                
+                <article class="dashboard-card dashboard-card--brilho">
+                    <div class="dashboard-card__topo">
+                        <h2 class="dashboard-card__titulo">Faturamento do dia</h2>
+                        <span class="dashboard-card__icone" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+                    </div>
+                    <div>
+                        <p class="dashboard-card__valor">R$ 0<small>,00</small></p>
+                        <p class="dashboard-card__legenda">Nenhum atendimento concluído hoje</p>
+                    </div>
+                </article>
+
+                <article class="dashboard-card">
+                    <div class="dashboard-card__topo">
+                        <h2 class="dashboard-card__titulo">Agendamentos</h2>
+                        <span class="dashboard-card__icone" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
+                    </div>
+                    <div>
+                        <p class="dashboard-card__valor">0</p>
+                        <p class="dashboard-card__legenda">Nenhum pendente de confirmação</p>
+                    </div>
+                </article>
+
+                <article class="dashboard-card">
+                    <div class="dashboard-card__topo">
+                        <h2 class="dashboard-card__titulo">Performance</h2>
+                        <span class="dashboard-card__icone" aria-hidden="true"><i class="bi bi-star"></i></span>
+                    </div>
+                    <div class="dashboard-barras">
+                        <div class="dashboard-barra">
+                            <div class="dashboard-barra__topo">
+                                <span class="dashboard-card__legenda">Satisfação dos clientes</span>
+                                <span class="dashboard-barra__valor">—</span>
+                            </div>
+                            <div class="dashboard-barra__trilho">
+                                <div class="dashboard-barra__preenchimento"></div>
+                            </div>
+                        </div>
+                        <div class="dashboard-barra">
+                            <div class="dashboard-barra__topo">
+                                <span class="dashboard-card__legenda">Taxa de ocupação</span>
+                                <span class="dashboard-barra__valor">0%</span>
+                            </div>
+                            <div class="dashboard-barra__trilho">
+                                <div  class="dashboard-barra__preenchimento"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+
+        </div>
+    </main>
+    
+</body>
+</html>
