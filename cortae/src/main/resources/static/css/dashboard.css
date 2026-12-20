@@ -177,3 +177,248 @@
         grid-template-columns: 1fr;
     }
 }
+
+.dashboard-conteudo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.dashboard-coluna {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.dashboard-painel {
+    background: #1a1a18;
+    border: 1px solid rgba(84, 106, 118, 0.2);
+    border-radius: 12px;
+}
+
+.dashboard-painel__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Libre Caslon Text", serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 32px;
+    color: #e2e2e2;
+}
+
+.dashboard-painel__titulo i {
+    font-size: 18px;
+    color: #f4be59;
+}
+
+.dashboard-painel__subtitulo {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #d3c4b1;
+}
+
+.dashboard-painel__data {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #d3c4b1;
+}
+
+.dashboard-agenda {
+    display: flex;
+    flex-direction: column;
+    min-height: 600px;
+    overflow: hidden;
+}
+
+.dashboard-agenda__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 24px;
+    border-bottom: 1px solid #1f1b14;
+}
+
+.dashboard-agenda__rodape {
+    padding: 16px;
+    border-top: 1px solid #1f1b14;
+}
+
+.dashboard-botao-largo {
+    width: 100%;
+    padding: 9px 1px;
+    background: transparent;
+    border: 1px solid rgba(84, 106, 118, 0.4);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #d3c4b1;
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.dashboard-vazio {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+}
+
+.dashboard-vazio i {
+    font-size: 32px;
+    color: #a47716;
+}
+
+.dashboard-vazio__titulo {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0.7px;
+    color: #e2e2e2;
+}
+
+.dashboard-vazio__texto {
+    font-size: 14px;
+    line-height: 20px;
+    color: #d3c4b1;
+}
+
+.dashboard-receita {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+}
+
+.dashboard-receita__topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-abas {
+    display: flex;
+    gap: 8px;
+}
+
+.dashboard-aba {
+    padding: 4px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 16px;
+    color: #d3c4b1;
+    cursor: not-allowed;
+}
+
+.dashboard-aba--ativa {
+    background: rgba(84, 106, 118, 0.2);
+    color: #e2e2e2;
+}
+
+.dashboard-grafico {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    padding-bottom: 32px;
+}
+
+.dashboard-grafico__linhas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 32px;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.dashboard-grafico__linhas span {
+    display: block;
+    border-top: 1px solid rgba(84, 106, 118, 0.1);
+}
+
+.dashboard-grafico__vazio {
+    position: relative;
+    font-size: 14px;
+    line-height: 20px;
+    color: #d3c4b1;
+}
+
+.dashboard-grafico__eixo {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #d3c4b1;
+}
+
+.dashboard-equipe {
+    padding: 25px;
+}
+
+.dashboard-equipe__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dashboard-link {
+    font-size: 12px;
+    line-height: 16px;
+    color: #a47716;
+    transition: color 0.15s ease;
+}
+
+.dashboard-link:hover {
+    color: #f4be59;
+}
+
+@media (max-width: 900px) {
+    .dashboard-conteudo {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-coluna {
+        grid-column: auto;
+    }
+
+    .dashboard-agenda {
+        min-height: 360px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-link {
+        transition: none;
+    }
+}

@@ -11,9 +11,9 @@
     box-sizing: border-box;
 }
 
-.pagina-app h1,
-.pagina-app h2,
-.pagina-app p {
+:where(.pagina-app) h1,
+:where(.pagina-app) h2,
+:where(.pagina-app) p {
     margin: 0;
 }
 

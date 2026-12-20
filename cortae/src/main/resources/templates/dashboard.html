@@ -79,6 +79,53 @@
 
             </section>
 
+            <section class="dashboard-conteudo">
+
+                <article class="dashboard-painel dashboard-agenda" aria-labelledby="agenda-titulo">
+                    <header class="dashboard-agenda__topo">
+                        <h2 class="dashboard-painel__titulo" id="agenda-titulo"><i class="bi bi-journal-text" aria-hidden="true"></i>Agenda do dia</h2>
+                        <span class="dashboard-painel__data" th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}">01/01/2026</span>
+                    </header>
+                    <div class="dashboard-vazio">
+                        <i class="bi bi-calendar2-x" aria-hidden="true"></i>
+                        <p class="dashboard-vazio__titulo">Nenhum agendamento hoje</p>
+                        <p class="dashboard-vazio__texto">Quando houver horários marcados, eles aparecem aqui.</p>
+                    </div>
+                    <footer class="dashboard-agenda__rodape">
+                        <button type="button" class="dashboard-botao-largo" disabled title="Em breve">Ver programação completa</button>
+                    </footer>
+                </article>
+
+                <div class="dashboard-coluna">
+
+                    <article class="dashboard-painel dashboard-receita" aria-labelledby="receita-titulo">
+                        <header class="dashboard-receita__topo">
+                            <div>
+                                <h2 class="dashboard-painel__titulo" id="receita-titulo">Visão geral da receita</h2>
+                                <p class="dashboard-painel__subtitulo">Métricas de desempenho semanais</p>
+                            </div>
+                            <div class="dashboard-abas">
+                                <button type="button" class="dashboard-aba dashboard-aba--ativa" disabled>Semana</button>
+                                <button type="button" class="dashboard-aba" disabled title="Em breve">Mês</button>
+                            </div>
+                        </header>
+                        <div class="dashboard-grafico">
+                            <div class="dashboard-grafico__linhas" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            <p class="dashboard-grafico__vazio">Sem dados de receita ainda</p>
+                            <div class="dashboard-grafico__eixo" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-painel dashboard-equipe" aria-labelledby="equipe-titulo">
+                        <header class="dashboard-equipe__topo">
+                            <h2 class="dashboard-painel__titulo" id="equipe-titulo">Status da equipe</h2>
+                            <a class="dashboard-link" href="#">Gerenciar equipe</a>
+                        </header>
+                        <p class="dashboard-vazio__texto">Nenhum barbeiro cadastrado ainda.</p>
+                    </article>
+                </div>
+            </section>
+
         </div>
     </main>
     
