@@ -172,7 +172,7 @@
     border-radius: 9999px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
     .dashboard-metricas {
         grid-template-columns: 1fr;
     }
@@ -403,7 +403,7 @@
     color: #f4be59;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
     .dashboard-conteudo {
         grid-template-columns: 1fr;
     }
