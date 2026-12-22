@@ -26,7 +26,7 @@
                 </p>
             </header>
 
-            <form class="onboarding-form" th:action="@{/onboarding/barbearia}" th:object="${barbearia}" method="post">
+            <form class="onboarding-form" th:action="@{/onboarding/barbearia}" th:object="${barbeariaForm}" method="post">
 
                 <p class="onboarding-erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
 
@@ -51,10 +51,12 @@
                             Nome da barbearia <span class="onboarding-obrigatorio" aria-hidden="true">*</span>
                         </label>
                         <input class="onboarding-input" type="text" th:field="*{nomeBarbearia}" placeholder="Ex: Dom Navalha Studio" maxlength="100" autocomplete="organization" required>
+                        <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('nomeBarbearia')}" th:errors="*{nomeBarbearia}"></p>
                     </div>
                     <div class="onboarding-campo">
                         <label class="onboarding-label" th:for="*{telefone}">Telefone / WhatsApp <span class="onboarding-obrigatorio" aria-hidden="true">*</span></label>
                         <input class="onboarding-input" type="tel" th:field="*{telefone}" placeholder="(11) 99876-5432" maxlength="15" minlength="14" autocomplete="tel" required>
+                        <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></p>
                     </div>
                 </div>
 
@@ -69,10 +71,12 @@
                         <div class="onboarding-campo onboarding-campo--compacto">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{cep}">CEP *</label>
                             <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{cep}" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" pattern="[0-9]{5}-?[0-9]{3}" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('cep')}" th:errors="*{cep}"></p>
                         </div>
                         <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-2">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{rua}">Rua / Avenida *</label>
                             <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{rua}" placeholder="Av. Paulista" maxlength="120" autocomplete="address-line1" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('rua')}" th:errors="*{rua}"></p>
                         </div>
                     </div>
 
@@ -80,10 +84,12 @@
                         <div class="onboarding-campo onboarding-campo--compacto">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{numero}">Número *</label>
                             <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{numero}" placeholder="1234, Sala 02" maxlength="20" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}"></p>
                         </div>
                         <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-2">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{bairro}">Bairro *</label>
                             <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{bairro}" placeholder="Bela Vista" maxlength="80" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('bairro')}" th:errors="*{bairro}"></p>
                         </div>
                     </div>
 
@@ -91,10 +97,12 @@
                         <div class="onboarding-campo onboarding-campo--compacto onboarding-ocupa-3">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{cidade}">Cidade *</label>
                             <input class="onboarding-input onboarding-input--compacto" type="text" th:field="*{cidade}" placeholder="São Paulo" maxlength="80" autocomplete="address-level2" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('cidade')}" th:errors="*{cidade}"></p>
                         </div>
                         <div class="onboarding-campo onboarding-campo--compacto">
                             <label class="onboarding-label onboarding-label--menor" th:for="*{estado}">Estado (UF) *</label>
                             <input class="onboarding-input onboarding-input--compacto onboarding-input--centro" type="text" th:field="*{estado}" placeholder="SP" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="address-level1" required>
+                            <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></p>
                         </div>
                     </div>
                 </div>
@@ -105,6 +113,7 @@
                         <input class="onboarding-input" type="text" th:field="*{horarioFuncionamento}" placeholder="Ex: Terça a Sábado, das 09h às 20h" maxlength="120" aria-describedby="horario-ajuda" required>
                         <i class="bi bi-clock" aria-hidden="true"></i>
                     </div>
+                    <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('horarioFuncionamento')}" th:errors="*{horarioFuncionamento}"></p>
                     <p class="onboarding-dica" id="horario-ajuda">Você poderá definir horários específicos por barbeiro ou pausas para almoço mais adiante.</p>
                 </div>
 
@@ -114,6 +123,7 @@
                         <span class="onboarding-dica onboarding-dica--menor">Até 250 caracteres</span>
                     </div>
                     <textarea class="onboarding-input onboarding-input--area" th:field="*{descricao}" rows="3" maxlength="250" placeholder="Ex: Barbearia clássica com foco em cortes de precisão, toalha quente e atendimento com café artesanal."></textarea>
+                    <p class="onboarding-erro-campo" role="alert" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></p>
                 </div>
 
                 <div class="onboarding-acoes">

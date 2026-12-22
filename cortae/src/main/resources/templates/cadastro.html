@@ -25,12 +25,13 @@
 
         <p th:if="${erro}" th:text="${erro}" class="cadastro-erro-geral" role="alert"></p>
 
-        <form th:action="@{/cadastro}" th:object="${usuario}" method="post" class="cadastro-form">
+        <form th:action="@{/cadastro}" th:object="${cadastroForm}" method="post" class="cadastro-form">
             <div class="cadastro-campo">
                 <label for="nomeCompleto" class="cadastro-campo__label">Nome completo</label>
                 <div class="cadastro-campo__wrapper">
                     <input type="text" id="nomeCompleto" th:field="*{nomeCompleto}" class="cadastro-campo__input" placeholder="Ex: João Silva" autocomplete="name" required>
                 </div>
+                <p class="cadastro-campo__erro" role="alert" th:if="${#fields.hasErrors('nomeCompleto')}" th:errors="*{nomeCompleto}"></p>
             </div>
 
             <div class="cadastro-campo">
@@ -39,6 +40,7 @@
                     <span class="cadastro-campo__icone" aria-hidden="true"><i class="bi bi-envelope"></i></span>
                     <input type="email" id="email" th:field="*{email}" class="cadastro-campo__input cadastro-campo__input--com-icone" placeholder="seu@email.com" autocomplete="email" required>
                 </div>
+                <p class="cadastro-campo__erro" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
             </div>
 
             <div class="cadastro-campo">
@@ -48,16 +50,18 @@
                     <input type="password" id="senha" th:field="*{senha}" class="cadastro-campo__input cadastro-campo__input--com-icone" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
                     <button type="button" class="cadastro-campo__toggle-senha" data-alvo="senha" aria-pressed="false" aria-label="Mostrar Senha"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
+                <p class="cadastro-campo__erro" role="alert" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></p>
             </div>
 
             <div class="cadastro-campo">
                 <label for="confirmarSenha" class="cadastro-campo__label">Confirmar Senha</label>
                 <div class="cadastro-campo__wrapper">
                     <span class="cadastro-campo__icone" aria-hidden="true"><i class="bi bi-lock"></i></span>
-                    <input type="password" id="confirmarSenha" name="confirmarSenha" class="cadastro-campo__input cadastro-campo__input--com-icone" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
+                    <input type="password" id="confirmarSenha" th:field="*{confirmarSenha}" class="cadastro-campo__input cadastro-campo__input--com-icone" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
                     <button type="button" class="cadastro-campo__toggle-senha" data-alvo="confirmarSenha" aria-pressed="false" aria-label="Mostrar Senha"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
                 <p id="erro-confirmar-senha" class="cadastro-campo__erro" role="alert" hidden>As senhas não coincidem.</p>
+                <p class="cadastro-campo__erro" role="alert" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}"></p>
             </div>
 
             <p class="cadastro-legal">Ao continuar, você concorda com os <a th:href="@{/termos-de-uso}">Termos de Uso</a> e a <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a></p>
