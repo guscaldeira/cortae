@@ -3,6 +3,7 @@ package com.cortae.cortae.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 @Data
@@ -13,11 +14,11 @@ public class BarbeariaForm {
     private String nomeBarbearia;
 
     @NotNull(message = "Informe um telefone válido, ex: (71) 99876-5432.")
-    @Size(min = 14, max = 15, message = "Informe um telefone válido, ex: (71) 99876-5432.")
+    @Pattern(regexp = "^\\(?\\d{2}\\)?\\s?\\d{4,5}-?\\d{4}$", message = "Informe um telefone válido, ex: (71) 99876-5432.")
     private String telefone;
 
     @NotNull(message = "Informe um CEP válido, ex: 40000-000.")
-    @Size(min = 9, max = 9, message = "Informe um CEP válido, ex: 40000-000.")
+    @Pattern(regexp = "^\\d{5}-?\\d{3}$", message = "Informe um CEP válido, ex: 40000-000.")
     private String cep;
 
     @NotBlank(message = "Informe a rua ou avenida.")
@@ -37,7 +38,7 @@ public class BarbeariaForm {
     private String cidade;
 
     @NotNull(message = "Informe a UF com 2 letras, ex: BA.")
-    @Size(min = 2, max = 2, message = "Informe a UF com 2 letras, ex: BA.")
+    @Pattern(regexp = "^[A-Za-z]{2}$", message = "Informe a UF com 2 letras, ex: BA.")
     private String estado;
 
     @NotBlank(message = "Informe o horário de funcionamento.")
