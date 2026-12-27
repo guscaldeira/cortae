@@ -19,10 +19,9 @@ import java.util.Optional;
 
 @Service
 public class ClienteService {
-    
+
     private final ClienteRepository clienteRepository;
     private final AgendamentoRepository agendamentoRepository;
-
 
     public ClienteService(ClienteRepository clienteRepository, AgendamentoRepository agendamentoRepository) {
         this.clienteRepository = clienteRepository;
@@ -32,13 +31,12 @@ public class ClienteService {
     public Cliente criarCliente(Cliente novoCliente) {
 
         return clienteRepository.save(novoCliente);
-    }  
+    }
 
     public List<Cliente> listarPorBarbearia(Long barbeariaId) {
 
         return clienteRepository.findByBarbeariaId(barbeariaId);
     }
-
 
     public List<Cliente> buscarPorNome(String nome) {
 
@@ -65,9 +63,17 @@ public class ClienteService {
 
         String termo = (busca == null || busca.isBlank()) ? null : busca.trim();
 
-        Pageable pageable = PageRequest.of(Math.max(pagina, 0), 7, Sort.by("nome").ascending());
+        Page<Cliente> resultado = clienteRepository.buscar(barbeariaId, status, desde, termo, paginaDe(pagina));
 
-        return clienteRepository.buscar(barbeariaId, status, desde, termo, pageable);
+        if (resultado.getTotalPages() > 0 && pagina >= resultado.getTotalPages()) {
+            resultado = clienteRepository.buscar(barbeariaId, status, desde, termo, paginaDe(resultado.getTotalPages() - 1));
+        }
+
+        return resultado;
+    }
+
+    private Pageable paginaDe(int numero) {
+        return PageRequest.of(Math.max(numero, 0), 7, Sort.by("nome").ascending());
     }
 
     public Optional<Cliente> buscarPorIdDaBarbearia(Long id, Long barbeariaId) {
