@@ -30,10 +30,11 @@
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <input class="clientes-busca__campo" type="search" name="busca" th:value="${busca}" placeholder="Buscar por nome ou telefone" aria-label="Buscar por nome ou telefone" maxlength="100">
                     </form>
-                    <button type="button" class="clientes-botao-novo" disabled title="Em breve"><i class="bi bi-person-plus" aria-hidden="true"></i>Novo Cliente</button>
+                    <button type="button" class="clientes-botao-novo" data-abrir-modal><i class="bi bi-person-plus" aria-hidden="true"></i>Novo Cliente</button>
                 </div>
             </header>
 
+            <p class="clientes-aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
             <nav class="clientes-filtros" aria-label="Filtrar clientes">
                 <a class="clientes-filtro" th:classappend="${filtro == 'todos'} ? 'clientes-filtro--ativo'" th:href="@{/clientes(filtro='todos',busca=${busca})}">Todos</a>
                 <a class="clientes-filtro" th:classappend="${filtro == 'ativos'} ? 'clientes-filtro--ativo'" th:href="@{/clientes(filtro='ativos',busca=${busca})}">Ativos</a>
@@ -111,6 +112,77 @@
         </div>
     </main>
 
-    
+    <dialog class="clientes-modal" id="modal-novo-cliente" aria-labelledby="modal-cliente-titulo" th:data-aberto="${abrirModal}">
+        <form class="clientes-modal__form" th:action="@{/clientes}" th:object="${clienteForm}" method="post">
+
+            <header class="clientes-modal__cabecalho">
+                <div>
+                    <h2 class="clientes-modal__titulo" id="modal-cliente-titulo">Novo cliente</h2>
+                    <p class="clientes-modal__subtitulo">Cadastre um cliente na base da sua barbearia</p>
+                </div>
+                <button type="button" class="clientes-modal__fechar" data-fechar-modal aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="clientes-campo">
+                <label class="clientes-label" th:for="*{nome}">Nome completo <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
+                <input class="clientes-input" type="text" th:field="*{nome}" placeholder="Ex: João Silva" maxlength="100" autocomplete="off" required>
+                <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
+
+            <div class="clientes-grade">
+                <div class="clientes-campo">
+                    <label class="clientes-label" th:for="*{telefone}">Telefone / WhatsApp <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="clientes-input" type="tel" th:field="*{telefone}" placeholder="(71) 99876-5432" maxlength="15" minlength="14" autocomplete="off" required>
+                    <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></p>
+                </div>
+                <div class="clientes-campo">
+                    <label class="clientes-label" th:for="*{email}">E-mail <span class="clientes-opcional">(opcional)</span></label>
+                    <input class="clientes-input" type="email" th:field="*{email}" placeholder="cliente@email.com" maxlength="150" autocomplete="off">
+                    <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                </div>
+            </div>
+
+            <div class="clientes-grade">
+                <div class="clientes-campo">
+                    <label class="clientes-label" th:for="*{dataNascimento}">Data de nascimento <span class="clientes-opcional">(opcional)</span></label>
+                    <input class="clientes-input" type="date" th:field="*{dataNascimento}">
+                    <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('dataNascimento')}" th:errors="*{dataNascimento}"></p>
+                </div>
+                <div class="clientes-campo">
+                    <label class="clientes-label" th:for="*{barbeiroPreferidoId}">Barbeiro preferido <span class="clientes-opcional">(opcional)</span></label>
+                    <select class="clientes-input" th:field="*{barbeiroPreferidoId}">
+                        <option value="">Sem preferência</option>
+                        <option th:each="barbeiro : ${barbeiros}" th:value="${barbeiro.id}" th:text="${barbeiro.nome}">Barbeiro</option>
+                    </select>
+                    <p class="clientes-dica" th:if="${#lists.isEmpty(barbeiros)}">Nenhum barbeiro cadastrado ainda.</p>
+                    <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('barbeiroPreferidoId')}" th:errors="*{barbeiroPreferidoId}"></p>
+                </div>
+            </div>
+
+            <fieldset class="clientes-campo clientes-fieldset">
+                <legend class="clientes-label">Serviços de interesse <span class="clientes-opcional">(opcional)</span></legend>
+                <div class="clientes-chips" th:unless="${#lists.isEmpty(servicos)}">
+                    <label class="clientes-chip" th:each="servico : ${servicos}">
+                        <input type="checkbox" th:field="*{servicosIds}" th:value="${servico.id}">
+                        <span th:text="${servico.nome}">Serviço</span>
+                    </label>
+                </div>
+                <p class="clientes-dica" th:if="${#lists.isEmpty(servicos)}">Nenhum serviço cadastrado ainda.</p>
+                <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('servicosIds')}" th:errors="*{servicosIds}"></p>
+            </fieldset>
+
+            <div class="clientes-campo">
+                <label class="clientes-label" th:for="*{observacoes}">Observações <span class="clientes-opcional">(opcional)</span></label>
+                <textarea class="clientes-input clientes-input--area" th:field="*{observacoes}" rows="3" maxlength="500" placeholder="Ex: Prefere corte baixo, alergia a produto X..."></textarea>
+                <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('observacoes')}" th:errors="*{observacoes}"></p>
+            </div>
+            <div class="clientes-modal__acoes">
+                <button type="button" class="clientes-botao-cancelar" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="clientes-botao-primario">Cadastrar cliente</button>
+            </div>
+
+        </form>
+    </dialog>
+    <script th:src="@{/js/clientes.js}"></script>
 </body>
 </html>
