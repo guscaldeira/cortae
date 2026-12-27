@@ -124,19 +124,19 @@
             </header>
 
             <div class="clientes-campo">
-                <label class="clientes-label" th:for="*{nome}">Nome completo <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
+                <label class="clientes-label" for="nome">Nome completo <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
                 <input class="clientes-input" type="text" th:field="*{nome}" placeholder="Ex: João Silva" maxlength="100" autocomplete="off" required>
                 <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
             </div>
 
             <div class="clientes-grade">
                 <div class="clientes-campo">
-                    <label class="clientes-label" th:for="*{telefone}">Telefone / WhatsApp <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
+                    <label class="clientes-label" for="telefone">Telefone / WhatsApp <span class="clientes-obrigatorio" aria-hidden="true">*</span></label>
                     <input class="clientes-input" type="tel" th:field="*{telefone}" placeholder="(71) 99876-5432" maxlength="15" minlength="14" autocomplete="off" required>
                     <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></p>
                 </div>
                 <div class="clientes-campo">
-                    <label class="clientes-label" th:for="*{email}">E-mail <span class="clientes-opcional">(opcional)</span></label>
+                    <label class="clientes-label" for="email">E-mail <span class="clientes-opcional">(opcional)</span></label>
                     <input class="clientes-input" type="email" th:field="*{email}" placeholder="cliente@email.com" maxlength="150" autocomplete="off">
                     <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
                 </div>
@@ -144,12 +144,12 @@
 
             <div class="clientes-grade">
                 <div class="clientes-campo">
-                    <label class="clientes-label" th:for="*{dataNascimento}">Data de nascimento <span class="clientes-opcional">(opcional)</span></label>
+                    <label class="clientes-label" for="dataNascimento">Data de nascimento <span class="clientes-opcional">(opcional)</span></label>
                     <input class="clientes-input" type="date" th:field="*{dataNascimento}">
                     <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('dataNascimento')}" th:errors="*{dataNascimento}"></p>
                 </div>
                 <div class="clientes-campo">
-                    <label class="clientes-label" th:for="*{barbeiroPreferidoId}">Barbeiro preferido <span class="clientes-opcional">(opcional)</span></label>
+                    <label class="clientes-label" for="barbeiroPreferidoId">Barbeiro preferido <span class="clientes-opcional">(opcional)</span></label>
                     <select class="clientes-input" th:field="*{barbeiroPreferidoId}">
                         <option value="">Sem preferência</option>
                         <option th:each="barbeiro : ${barbeiros}" th:value="${barbeiro.id}" th:text="${barbeiro.nome}">Barbeiro</option>
@@ -172,7 +172,7 @@
             </fieldset>
 
             <div class="clientes-campo">
-                <label class="clientes-label" th:for="*{observacoes}">Observações <span class="clientes-opcional">(opcional)</span></label>
+                <label class="clientes-label" for="observacoes">Observações <span class="clientes-opcional">(opcional)</span></label>
                 <textarea class="clientes-input clientes-input--area" th:field="*{observacoes}" rows="3" maxlength="500" placeholder="Ex: Prefere corte baixo, alergia a produto X..."></textarea>
                 <p class="clientes-erro-campo" role="alert" th:if="${#fields.hasErrors('observacoes')}" th:errors="*{observacoes}"></p>
             </div>
