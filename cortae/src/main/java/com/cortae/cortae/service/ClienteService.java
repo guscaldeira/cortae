@@ -4,9 +4,14 @@ import com.cortae.cortae.model.Agendamento;
 import com.cortae.cortae.model.Cliente;
 import com.cortae.cortae.repository.AgendamentoRepository;
 import com.cortae.cortae.repository.ClienteRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -18,20 +23,22 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final AgendamentoRepository agendamentoRepository;
 
+
     public ClienteService(ClienteRepository clienteRepository, AgendamentoRepository agendamentoRepository) {
         this.clienteRepository = clienteRepository;
         this.agendamentoRepository = agendamentoRepository;
     }
 
     public Cliente criarCliente(Cliente novoCliente) {
-        
+
         return clienteRepository.save(novoCliente);
-    }    
+    }  
 
     public List<Cliente> listarPorBarbearia(Long barbeariaId) {
 
         return clienteRepository.findByBarbeariaId(barbeariaId);
     }
+
 
     public List<Cliente> buscarPorNome(String nome) {
 
@@ -41,6 +48,31 @@ public class ClienteService {
     public Optional<Cliente> buscarPorId(Long id) {
 
         return clienteRepository.findById(id);
+    }
+
+    public Page<Cliente> buscar(Long barbeariaId, String filtro, String busca, int pagina) {
+
+        Cliente.Status status = null;
+        LocalDateTime desde = null;
+
+        if ("ativos".equals(filtro)) {
+            status = Cliente.Status.ATIVO;
+        } else if ("inativos".equals(filtro)) {
+            status = Cliente.Status.INATIVO;
+        } else if ("novos".equals(filtro)) {
+            desde = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        }
+
+        String termo = (busca == null || busca.isBlank()) ? null : busca.trim();
+
+        Pageable pageable = PageRequest.of(Math.max(pagina, 0), 7, Sort.by("nome").ascending());
+
+        return clienteRepository.buscar(barbeariaId, status, desde, termo, pageable);
+    }
+
+    public Optional<Cliente> buscarPorIdDaBarbearia(Long id, Long barbeariaId) {
+
+        return clienteRepository.findByIdAndBarbeariaId(id, barbeariaId);
     }
 
     public Cliente atualizarCliente(Long id, Cliente dadosatualizados) {

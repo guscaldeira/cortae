@@ -1,18 +1,22 @@
 package com.cortae.cortae.controller;
 
-import com.cortae.cortae.exception.NegocioException;
-import com.cortae.cortae.model.Barbearia;
+
+import com.cortae.cortae.dto.ClienteLinha;
 import com.cortae.cortae.model.Cliente;
+import com.cortae.cortae.model.Equipe;
+import com.cortae.cortae.security.UsuarioDetails;
 import com.cortae.cortae.service.BarbeariaService;
 import com.cortae.cortae.service.ClienteService;
+import org.springframework.data.domain.Page;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
 @Controller
-@RequestMapping("/cliente")
 public class ClienteController {
 
 
@@ -24,68 +28,58 @@ public class ClienteController {
         this.barbeariaService = barbeariaService;
     }
 
-    @GetMapping("/barbearia/{barbeariaId}")
-    public String listarClientes(@PathVariable Long barbeariaId, Model model) {
-        List<Cliente> clientes = clienteService.listarPorBarbearia(barbeariaId);
-        model.addAttribute("clientes", clientes);
-        model.addAttribute("barbeariaId", barbeariaId);
-        return "cliente-lista";
+    @GetMapping("/clientes")
+    public String listar(@AuthenticationPrincipal UsuarioDetails detalhes, @RequestParam(defaultValue = "todos") String filtro, @RequestParam(required = false) String busca, @RequestParam(defaultValue = "0") int pagina, Model model) {
+
+        return barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId()).map(barbearia -> {
+                    Page<Cliente> resultado = clienteService.buscar(barbearia.getId(), filtro, busca, pagina);
+
+                    List<ClienteLinha> linhas = resultado.getContent().stream().map(this::paraLinha).toList();
+
+                    long inicio = resultado.getTotalElements() == 0
+                            ? 0
+                            : (long) resultado.getNumber() * resultado.getSize() + 1;
+                    long fim = inicio == 0 ? 0 : inicio + resultado.getNumberOfElements() - 1;
+
+                    model.addAttribute("barbearia", barbearia);
+                    model.addAttribute("linhas", linhas);
+                    model.addAttribute("filtro", filtro);
+                    model.addAttribute("busca", busca);
+                    model.addAttribute("paginaAtual", resultado.getNumber());
+                    model.addAttribute("totalPaginas", resultado.getTotalPages());
+                    model.addAttribute("totalClientes", resultado.getTotalElements());
+                    model.addAttribute("inicio", inicio);
+                    model.addAttribute("fim", fim);
+                    return "clientes";
+                }).orElse("redirect:/onboarding/barbearia");
     }
 
-    @GetMapping("/buscar")
-    public String buscarPorNome(@RequestParam String nome, Model model) {
-        model.addAttribute("clientes", clienteService.buscarPorNome(nome));
-        return "cliente-lista";
-    }
+    private ClienteLinha paraLinha(Cliente cliente) {
+        Equipe barbeiro = cliente.getBarbeiroPreferido();
 
-    @GetMapping("/novo/{barbeariaId}")
-    public String mostrarFormularioCriacao(@PathVariable Long barbeariaId, Model model) {
-        model.addAttribute("cliente", new Cliente());
-        model.addAttribute("barbeariaId", barbeariaId);
-        return "cliente-novo";
+        return new ClienteLinha(
+                cliente.getId(),
+                cliente.getNome(),
+                iniciais(cliente.getNome()),
+                cliente.getTelefone(),
+                clienteService.buscarUltimaVisita(cliente.getId()).orElse(null),
+                clienteService.calcularTotalVisitas(cliente.getId()),
+                clienteService.calcularValorTotalGasto(cliente.getId()),
+                barbeiro != null ? barbeiro.getNome() : null,
+                cliente.getStatus() == Cliente.Status.ATIVO
+        );
     }
-
-    @PostMapping("/novo/{barbeariaId}")
-    public String processarCriacao(@PathVariable Long barbeariaId, @ModelAttribute Cliente cliente, Model model) {
-        try {
-            Barbearia barbearia = barbeariaService.buscarPorId(barbeariaId).orElseThrow(() -> new NegocioException("Barbearia não encontrada."));
-            cliente.setBarbearia(barbearia);
-            clienteService.criarCliente(cliente);
-            return "redirect:/cliente/barbearia/" + barbeariaId;
-        } catch (RuntimeException e) {
-            model.addAttribute("erro", e.getMessage());
-            model.addAttribute("barbeariaId", barbeariaId);
-            return "cliente-novo";
+    private String iniciais(String nome) {
+        if (nome == null || nome.isBlank()) {
+            return "?";
         }
-    }
 
-    @GetMapping("/{id}")
-    public String mostrarDetalhes(@PathVariable Long id, Model model) {
-        clienteService.buscarPorId(id).ifPresentOrElse(cliente -> {
-            model.addAttribute("cliente", cliente);
-            model.addAttribute("totalVisitas", clienteService.calcularTotalVisitas(id));
-            model.addAttribute("valorTotalGasto", clienteService.calcularValorTotalGasto(id));
-            model.addAttribute("ultimaVisita", clienteService.buscarUltimaVisita(id).orElse(null));
+        String[] partes = nome.trim().split("\\s+");
 
-        }, () -> model.addAttribute("erro", "Cliente não encontrado."));
-
-        return "cliente-detalhes";
-    }
-
-    @GetMapping("/editar/{id}")
-    public String mostrarFormularioEdicao(@PathVariable Long id, Model model) {
-        clienteService.buscarPorId(id).ifPresentOrElse(cliente -> model.addAttribute("cliente", cliente), () -> model.addAttribute("erro", "Cliente não encontrado."));
-        return "cliente-editar";
-    }
-
-    @PostMapping("/editar/{id}")
-    public String processarAtualizacao(@PathVariable Long id, @ModelAttribute Cliente dadosAtualizados, Model model) {
-        try {
-            Cliente clienteAtualizado = clienteService.atualizarCliente(id, dadosAtualizados);
-            return "redirect:/cliente/" + clienteAtualizado.getId();
-        } catch (RuntimeException e) {
-            model.addAttribute("erro", e.getMessage());
-            return "cliente-editar";
+        if (partes.length == 1) {
+            return partes[0].substring(0, Math.min(2, partes[0].length())).toUpperCase();
         }
+
+        return (partes[0].substring(0, 1) + partes[partes.length - 1].substring(0, 1)).toUpperCase();
     }
 }
