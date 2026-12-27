@@ -14,7 +14,7 @@ public class BarbeariaForm {
     private String nomeBarbearia;
 
     @NotNull(message = "Informe um telefone válido, ex: (71) 99876-5432.")
-    @Pattern(regexp = "^\\(?\\d{2}\\)?\\s?\\d{4,5}-?\\d{4}$", message = "Informe um telefone válido, ex: (71) 99876-5432.")
+    @Pattern(regexp = "^(\\(\\d{2}\\)\\s?|\\d{2}\\s?)\\d{4,5}-?\\d{4}$", message = "Informe um telefone válido, ex: (71) 99876-5432.")
     private String telefone;
 
     @NotNull(message = "Informe um CEP válido, ex: 40000-000.")
