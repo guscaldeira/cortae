@@ -38,4 +38,8 @@ public class ClienteForm {
 
     @Size(max = 500, message = "As observações devem ter no máximo 500 caracteres.")
     private String observacoes;
+
+    public void setNome(String nome) {
+        this.nome = nome == null ? null : nome.trim();
+    }
 }

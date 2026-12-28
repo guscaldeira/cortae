@@ -17,4 +17,16 @@ public class EquipeForm {
 
     @Size(max = 150, message = "A especialidade deve ter no máximo 150 caracteres.")
     private String especialidade;
+
+    public void setNome(String nome) {
+        this.nome = nome == null ? null : nome.trim();
+    }
+
+    public void setCargo(String cargo) {
+        this.cargo = cargo == null ? null : cargo.trim();
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = especialidade == null ? null : especialidade.trim();
+    }
 }
