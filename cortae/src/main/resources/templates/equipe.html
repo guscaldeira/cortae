@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortaê | Equipe</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/app-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/equipe.css}">
+</head>
+<body class="pagina-app">
+
+    <div th:replace="~{fragments/menu-lateral :: menu('equipe')}"></div>
+
+    <main class="app-conteudo">
+        <div  class="app-conteudo__interno equipe-conteudo">
+
+            <header class="equipe-cabecalho">
+                <div>
+                    <h1 class="equipe-titulo">Equipe</h1>
+                    <p class="equipe-subtitulo">Gerencie sua equipe e o relacionamento com os clientes.</p>
+                </div>
+                <button type="button" class="equipe-botao-novo" disabled title="Em breve"><i class="bi bi-person-badge" aria-hidden="true"></i>Adicionar Membro</button>
+            </header>
+
+            <p class="equipe-aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+            <nav class="equipe-filtros" aria-label="Filtrar equipe">
+                <a class="equipe-filtro" th:classappend="${filtro == 'todos'} ? 'equipe-filtro--ativo'" th:href="@{/equipe(filtro='todos')}">Todos</a>
+                <a class="equipe-filtro" th:classappend="${filtro == 'ativos'} ? 'equipe-filtro--ativo'" th:href="@{/equipe(filtro='ativos')}">Ativos</a>
+                <a class="equipe-filtro" th:classappend="${filtro == 'inativos'} ? 'equipe-filtro--ativo'" th:href="@{/equipe(filtro='inativos')}">Inativos</a>
+            </nav>
+
+            <div class="equipe-vazio" th:if="${#lists.isEmpty(membros)}">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <p class="equipe-vazio__titulo" th:if="${filtro != 'todos'}">Nenhum membro encontrado</p>
+                <p class="equipe-vazio__texto" th:if="${filtro != 'todos'}">Tente outro filtro.</p>
+                <p class="equipe-vazio__titulo" th:unless="${filtro != 'todos'}">Nenhum membro cadastrado ainda</p>
+                <p class="equipe-vazio__texto" th:unless="${filtro != 'todos'}">Quando você adicionar membros à equipe, eles aparecem aqui.</p>
+            </div>
+
+            <section class="equipe-grade" aria-label="Membros da equipe" th:unless="${#lists.isEmpty(membros)}">
+
+                <article class="equipe-card" th:each="membro : ${membros}" th:classappend="${!membro.ativo} ? 'equipe-card--inativo'">
+
+                    <div class="equipe-card__topo">
+                        <div class="equipe-card__pessoa">
+                            <span class="equipe-avatar" aria-hidden="true" th:text="${membro.iniciais}">MS</span>
+                            <div class="equipe-card__identidade">
+                                <h2 class="equipe-card__nome" th:text="${membro.nome}">Nome</h2>
+                                <p class="equipe-card__cargo" th:text="${membro.cargo}">Cargo</p>
+                            </div>
+                        </div>
+                        <span class="equipe-status" th:classappend="${membro.ativo} ? 'equipe-status--ativo' : 'equipe-status--inativo'" th:text="${membro.ativo} ? 'Ativo' : 'Inativo'">Ativo</span>
+                    </div>
+
+                    <dl class="equipe-card__dados">
+                        <div class="equipe-card__linha">
+                            <dt>Especialidade</dt>
+                            <dd th:text="${membro.especialidade != null} ? ${membro.especialidade} : '—'">—</dd>
+                        </div>
+                        <div class="equipe-card__linha">
+                            <dt>Avaliação</dt>
+                            <dd th:if="${membro.avaliacao != null}">
+                                <i class="bi bi-star-fill equipe-estrela" aria-hidden="true"></i>
+                                <span th:text="${#numbers.formatDecimal(membro.avaliacao, 1, 'POINT', 1, 'COMMA')}">4,9</span>
+                            </dd>
+                            <dd th:unless="${membro.avaliacao != null}">Sem avaliações</dd>
+                        </div>
+                    </dl>
+
+                    <button type="button" class="equipe-card__botao" disabled title="Em breve">Ver programação</button>
+
+                </article>
+                
+            </section>
+        </div>
+    </main>
+    
+</body>
+</html>
