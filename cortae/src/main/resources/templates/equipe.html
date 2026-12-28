@@ -24,7 +24,7 @@
                     <h1 class="equipe-titulo">Equipe</h1>
                     <p class="equipe-subtitulo">Gerencie sua equipe e o relacionamento com os clientes.</p>
                 </div>
-                <button type="button" class="equipe-botao-novo" disabled title="Em breve"><i class="bi bi-person-badge" aria-hidden="true"></i>Adicionar Membro</button>
+                <button type="button" class="equipe-botao-novo" data-abrir-modal><i class="bi bi-person-badge" aria-hidden="true"></i>Adicionar Membro</button>
             </header>
 
             <p class="equipe-aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
@@ -76,10 +76,49 @@
                     <button type="button" class="equipe-card__botao" disabled title="Em breve">Ver programação</button>
 
                 </article>
-                
+
             </section>
         </div>
     </main>
     
+    <dialog class="equipe-modal" id="modal-novo-membro" aria-labelledby="modal-membro-titulo" th:data-aberto="${abrirModal}">
+        <form class="equipe-modal__form" th:action="@{/equipe}" th:object="${equipeForm}" method="post">
+
+            <header class="equipe-modal__cabecalho">
+                <div>
+                    <h2 class="equipe-modal__titulo" id="modal-membro-titulo">Adicionar membro</h2>
+                    <p class="equipe-modal__subtitulo">Cadastre um novo membro na equipe da sua barbearia</p>
+                </div>
+                <button type="button" class="equipe-modal__fechar" data-fechar-modal aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="equipe-campo">
+                <label class="equipe-label" for="nome">Nome completo <span class="equipe-obrigatorio" aria-hidden="true">*</span></label>
+                <input class="equipe-input" type="text" th:field="*{nome}" placeholder="Ex: Marcus Silva" maxlength="100" autocomplete="off" required>
+                <p class="equipe-erro-campo" role="alert" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
+
+            <div class="equipe-grade-form">
+                <div class="equipe-campo">
+                    <label class="equipe-label" for="cargo">Cargo <span class="equipe-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="equipe-input" type="text" th:field="*{cargo}" placeholder="Ex: Master Barber" maxlength="100" autocomplete="off" required>
+                    <p class="equipe-erro-campo" role="alert" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></p>
+                </div>
+                <div class="equipe-campo">
+                    <label class="equipe-label" for="especialidade">Especialidade <span class="equipe-opcional">(opcional)</span></label>
+                    <input class="equipe-input" type="text" th:field="*{especialidade}" placeholder="Ex: Cortes clássicos, degradês" maxlength="150" autocomplete="off">
+                    <p class="equipe-erro-campo" role="alert" th:if="${#fields.hasErrors('especialidade')}" th:errors="*{especialidade}"></p>
+                </div>
+            </div>
+
+            <div class="equipe-modal__acoes">
+                <button type="button" class="equipe-botao-cancelar" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="equipe-botao-primario">Adicionar membro</button>
+            </div>
+
+        </form>
+    </dialog>
+
+    <script th:src="@{/js/equipe.js}"></script>
 </body>
 </html>
