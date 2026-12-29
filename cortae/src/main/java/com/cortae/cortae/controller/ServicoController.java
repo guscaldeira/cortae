@@ -1,19 +1,28 @@
 package com.cortae.cortae.controller;
 
-import com.cortae.cortae.exception.NegocioException;
+import com.cortae.cortae.dto.ServicoForm;
+import com.cortae.cortae.dto.ServicoLinha;
 import com.cortae.cortae.model.Barbearia;
 import com.cortae.cortae.model.Servico;
+import com.cortae.cortae.security.UsuarioDetails;
 import com.cortae.cortae.service.BarbeariaService;
 import com.cortae.cortae.service.ServicoService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Comparator;
+import java.util.List;
 
 @Controller
-@RequestMapping("/servico")
 public class ServicoController {
-
-
+    
     private final ServicoService servicoService;
     private final BarbeariaService barbeariaService;
 
@@ -22,55 +31,69 @@ public class ServicoController {
         this.barbeariaService = barbeariaService;
     }
 
-    @GetMapping("/barbearia/{barbeariaId}")
-    public String listarServicos(@PathVariable Long barbeariaId, Model model) {
-        model.addAttribute("servicos", servicoService.listarPorBarbearia(barbeariaId));
-        model.addAttribute("barbeariaId", barbeariaId);
-        return "servico-lista";
+    @GetMapping("/servicos")
+    public String listar(@AuthenticationPrincipal UsuarioDetails detalhes, Model model) {
+
+        return barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId()).map(barbearia -> {
+            montarPagina(barbearia, model);
+            model.addAttribute("servicoForm", new ServicoForm());
+            return "servicos";
+        }).orElse("redirect:/onboarding/barbearia");
     }
 
-    @GetMapping("/novo/{barbeariaId}")
-    public String mostrarFormularioCriacao(@PathVariable Long barbeariaId, Model model) {
-        model.addAttribute("servico", new Servico());
-        model.addAttribute("barbeariaId", barbeariaId);
-        return "servico-novo";
-    }
+    @PostMapping("/servicos")
+    public String cadastrar(@AuthenticationPrincipal UsuarioDetails detalhes, @Valid @ModelAttribute("servicoForm") ServicoForm formulario, BindingResult bindingResult, RedirectAttributes redirectAttributes, Model model) {
 
-    @PostMapping("/novo/{barbeariaId}")
-    public String processarCriacao(@PathVariable Long barbeariaId, @ModelAttribute Servico servico, Model model) {
-        try {
-            Barbearia barbearia = barbeariaService.buscarPorId(barbeariaId).orElseThrow(() -> new NegocioException("Barbearia não encontrada."));
+        return barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId()).map(barbearia -> {
+
+            if (!bindingResult.hasFieldErrors("nome")) {
+                boolean jaExiste = servicoService.listarPorBarbearia(barbearia.getId()).stream().anyMatch(servico -> servico.getNome().equalsIgnoreCase(formulario.getNome()));
+
+                if (jaExiste) {
+                    bindingResult.rejectValue("nome", "servico.duplicado", "Já existe um serviço com esse nome.");
+                }
+            }
+
+            if (bindingResult.hasErrors()) {
+                montarPagina(barbearia, model);
+                model.addAttribute("abrirModal", true);
+                return "servicos";
+            }
+
+            Servico servico = new Servico();
+            servico.setNome(formulario.getNome());
+            servico.setPreco(formulario.getPreco());
+            servico.setDuracaoMinutos(formulario.getDuracaoMinutos());
             servico.setBarbearia(barbearia);
+
             servicoService.criarServico(servico);
-            return "redirect:/servico/barbearia/" + barbeariaId;
-        } catch (RuntimeException e) {
-            model.addAttribute("erro", e.getMessage());
-            model.addAttribute("barbeariaId", barbeariaId);
-            return "servico-novo";
+
+            redirectAttributes.addFlashAttribute("sucesso", "Serviço cadastrado com sucesso.");
+            return "redirect:/servicos";
+        }).orElse("redirect:/onboarding/barbearia");
+    }
+
+    private void montarPagina(Barbearia barbearia, Model model) {
+        List<ServicoLinha> servicos = servicoService.listarPorBarbearia(barbearia.getId()).stream().sorted(Comparator.comparing(Servico::getNome, String.CASE_INSENSITIVE_ORDER)).map(servico -> new ServicoLinha(servico.getId(),servico.getNome(),formatarDuracao(servico.getDuracaoMinutos()),servico.getPreco())).toList();
+
+        model.addAttribute("barbearia", barbearia);
+        model.addAttribute("servicos", servicos);
+    }
+
+    private String formatarDuracao(Integer minutos) {
+        if (minutos == null) {
+            return "—";
         }
-    }
 
-    @GetMapping("/editar/{id}")
-    public String mostrarFormularioEdicao(@PathVariable Long id, Model model) {
-        servicoService.buscarPorId(id).ifPresentOrElse(servico -> model.addAttribute("servico", servico), () -> model.addAttribute("erro", "Serviço não encontrado"));
-        return "servico-editar";
-    }
+        int horas = minutos / 60;
+        int resto = minutos % 60;
 
-    @PostMapping("/editar/{id}")
-    public String processarAtualizacao(@PathVariable Long id, @ModelAttribute Servico dadosAtualizados, Model model) {
-        try {
-            Servico servicoAtualizado = servicoService.atualizarServico(id, dadosAtualizados);
-            return "redirect:/servico/barbearia/" + servicoAtualizado.getBarbearia().getId();
-        } catch (RuntimeException e) {
-            model.addAttribute("erro", e.getMessage());
-            return "servico-editar";
+        if (horas == 0) {
+            return resto + " min";
         }
+        if (resto == 0) {
+            return horas + "h";
+        }
+        return horas + "h " + resto + "min";
     }
-
-    @PostMapping("/deletar/{id}")
-    public String deletarServico(@PathVariable Long id, @RequestParam Long barbeariaId) {
-        servicoService.deletarServico(id);
-        return "redirect:/servico/barbearia/" + barbeariaId;
-    }
-    
 }

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortaê | Serviços</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/app-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/servicos.css}">
+</head>
+<body class="pagina-app">
+
+    <div th:replace="~{fragments/menu-lateral :: menu('servicos')}"></div>
+
+    <main class="app-conteudo">
+        <div class="app-conteudo__interno servicos-conteudo">
+
+            <header class="servicos-cabecalho">
+                <div>
+                    <h1 class="servicos-titulo">Serviços</h1>
+                    <p class="servicos-subtitulo">Gerencie os serviços oferecidos pela sua barbearia</p>
+                </div>
+                <button type="button" class="servicos-botao-novo" data-abrir-modal><i class="bi bi-plus-lg" aria-hidden="true"></i>Novo Serviço</button>
+            </header>
+
+            <p class="servicos-aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+            <section class="servicos-cartao" aria-label="Lista de serviços">
+
+                <div class="servicos-vazio" th:if="${#lists.isEmpty(servicos)}">
+                    <i class="bi bi-scissors" aria-hidden="true"></i>
+                    <p class="servicos-vazio__titulo">Nenhum serviço cadastrado ainda</p>
+                    <p class="servicos-vazio__texto">Cadastre os serviços da sua barbearia, como corte e barba, com preço e duração.</p>
+                </div>
+
+                <div class="servicos-rolagem" th:unless="${#lists.isEmpty(servicos)}">
+                    <table class="servicos-tabela">
+                        <thead>
+                            <tr>
+                                <th scope="col">Serviço</th>
+                                <th scope="col">Duração</th>
+                                <th scope="col" class="servicos-direita">Preço</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="servico : ${servicos}">
+                                <td class="servicos-nome" th:text="${servico.nome}">Corte</td>
+                                <td th:text="${servico.duracao}">30 min</td>
+                                <td class="servicos-direita servicos-preco" th:text="'R$ ' + ${#numbers.formatDecimal(servico.preco, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="servicos-rodape" th:unless="${#lists.isEmpty(servicos)}">
+                    <p class="servicos-rodape__texto" th:text="${#lists.size(servicos) == 1} ? '1 serviço cadastrado' : |${#lists.size(servicos)} serviços cadastrados|">3 serviços cadastrados</p>
+                </footer>
+
+            </section>
+
+        </div>
+    </main>
+
+    <dialog class="servicos-modal" id="modal-novo-servico" aria-labelledby="modal-servico-titulo" th:data-aberto="${abrirModal}">
+        <form class="servicos-modal__form" th:action="@{/servicos}" th:object="${servicoForm}" method="post">
+
+            <header class="servicos-modal__cabecalho">
+                <div>
+                    <h2 class="servicos-modal__titulo" id="modal-servico-titulo">Novo serviço</h2>
+                    <p class="servicos-modal__subtitulo">Cadastre um serviço oferecido pela sua barbearia</p>
+                </div>
+                <button type="button" class="servicos-modal__fechar" data-fechar-modal aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="servicos-campo">
+                <label class="servicos-label" for="nome">Nome do serviço <span class="servicos-obrigatorio" aria-hidden="true">*</span></label>
+                <input class="servicos-input" type="text" th:field="*{nome}" placeholder="Ex: Corte degradê" maxlength="100" autocomplete="off" required>
+                <p class="servicos-erro-campo" role="alert" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
+
+            <div class="servicos-grade-form">
+                <div class="servicos-campo">
+                    <label class="servicos-label" for="preco">Preço (R$) <span class="servicos-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="servicos-input" type="number" th:field="*{preco}" placeholder="35.00" min="0.01" max="999999.99" step="0.01" inputmode="decimal" required>
+                    <p class="servicos-erro-campo" role="alert" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></p>
+                </div>
+                <div class="servicos-campo">
+                    <label class="servicos-label" for="duracaoMinutos">Duração (minutos) <span class="servicos-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="servicos-input" type="number" th:field="*{duracaoMinutos}" placeholder="30" min="5" max="480" step="1" inputmode="numeric" required>
+                    <p class="servicos-erro-campo" role="alert" th:if="${#fields.hasErrors('duracaoMinutos')}" th:errors="*{duracaoMinutos}"></p>
+                </div>
+            </div>
+
+            <div class="servicos-modal__acoes">
+                <button type="button" class="servicos-botao-cancelar" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="servicos-botao-primario">Cadastrar serviço</button>
+            </div>
+
+
+        </form>
+    </dialog>
+    <script th:src="@{/js/servicos.js}"></script>
+</body>
+</html>
