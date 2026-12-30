@@ -3,7 +3,7 @@ package com.cortae.cortae.service;
 import com.cortae.cortae.model.Agendamento;
 import com.cortae.cortae.repository.AgendamentoRepository;
 import org.springframework.stereotype.Service;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -57,6 +57,10 @@ public class AgendamentoService {
 
     public List<Agendamento> listarPorCliente(Long clienteId) {
         return agendamentoRepository.findByClienteId(clienteId);
+    }
+
+    public List<Agendamento> listarDoDia(Long barbeariaId, LocalDate dia) {
+        return agendamentoRepository.findByBarbeariaIdAndDataHoraInicioGreaterThanEqualAndDataHoraInicioLessThanAndStatusNot(barbeariaId, dia.atStartOfDay(), dia.plusDays(1).atStartOfDay(),Agendamento.Status.CANCELADO);
     }
 
     public Optional<Agendamento> buscarPorId(Long id) {

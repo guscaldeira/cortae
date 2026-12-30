@@ -17,5 +17,9 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     List<Agendamento> findByBarbeiroIdAndDataHoraInicioBetween(
         Long barbeiroId, LocalDateTime inicio, LocalDateTime fim
     );
+
+    List<Agendamento> findByBarbeariaIdAndDataHoraInicioGreaterThanEqualAndDataHoraInicioLessThanAndStatusNot(
+    Long barbeariaId, LocalDateTime inicioDoDia, LocalDateTime inicioDoDiaSeguinte, Agendamento.Status status
+);
     @Query("SELECT a FROM Agendamento a " + "WHERE a.barbeiro.id = :barbeiroId " + "AND a.dataHoraInicio < :novoFim " +"AND a.dataHoraFim > :novoInicio")List<Agendamento> findConflitosDeHorario(@Param("barbeiroId") Long barbeiroId, @Param("novoInicio") LocalDateTime novoInicio,@Param("novoFim") LocalDateTime novoFim);
 }
