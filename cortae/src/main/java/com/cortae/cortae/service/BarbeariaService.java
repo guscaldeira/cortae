@@ -1,18 +1,23 @@
 package com.cortae.cortae.service;
 
+import com.cortae.cortae.dto.HorarioDiaForm;
 import com.cortae.cortae.model.Barbearia;
 import com.cortae.cortae.repository.BarbeariaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
 public class BarbeariaService {
 
     private final BarbeariaRepository barbeariaRepository;
+    private final HorarioFuncionamentoService horarioService;
 
-    public BarbeariaService(BarbeariaRepository barbeariaRepository) {
+    public BarbeariaService(BarbeariaRepository barbeariaRepository, HorarioFuncionamentoService horarioService) {
         this.barbeariaRepository = barbeariaRepository;
+        this.horarioService = horarioService;
     }
 
     public Barbearia criarBarbearia(Barbearia novaBarbearia) {
@@ -61,5 +66,11 @@ public class BarbeariaService {
         barbearia.setNomeBarbearia(nome);
         barbearia.setSlogan(slogan == null || slogan.isBlank() ? null : slogan);
         return barbeariaRepository.save(barbearia);
+    }
+
+    @Transactional
+    public void salvarCustomizacao(Barbearia barbearia, String nome, String slogan, List<HorarioDiaForm> horarios) {
+        horarioService.salvarSemana(barbearia, horarios);
+        atualizarIdentidade(barbearia, nome, slogan);
     }
 }

@@ -154,7 +154,7 @@ public class AgendamentoController {
 
         List<Equipe> barbeirosDaGrade = equipeService.listarPorBarbearia(barbeariaId).stream().filter(e -> e.getStatus() == Equipe.Status.ATIVO || idsComAgendamento.contains(e.getId())).sorted(Comparator.comparing(Equipe::getNome, String.CASE_INSENSITIVE_ORDER)).toList();
 
-        Optional<HorarioFuncionamento> horarioDoDia = horarioService.abertoNoDia(barbeariaId, dia.getDayOfWeek());
+        Optional<HorarioFuncionamento> horarioDoDia = horarioService.abertoNoDia(barbeariaId, dia.getDayOfWeek()).filter(h -> h.getAbertura() != null && h.getFechamento() != null);
         int inicioPadrao = horarioDoDia.map(h -> h.getAbertura().getHour()).orElse(HORA_INICIAL_PADRAO);
         int fimPadrao = horarioDoDia.map(h -> h.getFechamento().getHour() + (h.getFechamento().getMinute() > 0 ? 1 : 0)).orElse(HORA_FINAL_PADRAO);
 

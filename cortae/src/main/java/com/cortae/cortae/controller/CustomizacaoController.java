@@ -56,8 +56,7 @@ public class CustomizacaoController {
 
         if (!bindingResult.hasErrors()) {
             try {
-                horarioService.salvarSemana(barbearia, formulario.getHorarios());
-                barbeariaService.atualizarIdentidade(barbearia, formulario.getNomeBarbearia(), formulario.getSlogan());
+                barbeariaService.salvarCustomizacao(barbearia, formulario.getNomeBarbearia(), formulario.getSlogan(), formulario.getHorarios());
                 redirectAttributes.addFlashAttribute("sucesso", "Alterações salvas com sucesso.");
                 return "redirect:/customizacao";
             } catch (NegocioException e) {
