@@ -41,7 +41,7 @@
                     </div>
                 </div>
             </header>
-
+            <p class="agenda__sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
             <section class="agenda__data">
                 <a class="agenda__seta" aria-label="Dia anterior" th:href="@{/agendamentos(data=${diaAnterior},barbeiro=${barbeiroSelecionado})}"><i class="bi bi-chevron-left"></i></a>
                 <h2 class="agenda__data-titulo" th:text="${tituloDia}">Dia</h2>
@@ -94,6 +94,71 @@
 
         </div>
     </main>
+
+    <button type="button" class="agenda__novo" data-abrir-modal aria-label="Novo agendamento"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+
+    <dialog class="agenda-modal" id="modal-novo-agendamento" aria-labelledby="modal-agendamento-titulo" th:data-aberto="${abrirModal}">
+        <form class="agenda-modal__form" th:action="@{/agendamentos}" th:object="${agendamentoForm}" method="post">
+
+            <header class="agenda-modal__cabecalho">
+                <div>
+                    <h2 class="agenda-modal__titulo" id="modal-agendamento-titulo">Novo agendamento</h2>
+                    <p class="agenda-modal__subtitulo">Marque um horário na agenda da sua equipe</p>
+                </div>
+                <button type="button" class="agenda-modal__fechar" data-fechar-modal aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="agenda-campo">
+                <label class="agenda-label" for="clienteId">Cliente <span class="agenda-obrigatorio" aria-hidden="true">*</span></label>
+                <select class="agenda-input" th:field="*{clienteId}" required>
+                    <option value="">Selecione um cliente</option>
+                    <option th:each="cliente : ${clientes}" th:value="${cliente.id}" th:text="${cliente.nome}">Cliente</option>
+                </select>
+                <p class="agenda-dica" th:if="${#lists.isEmpty(clientes)}">Nenhum cliente ativo cadastrado ainda.</p>
+                <p class="agenda-erro-campo" role="alert" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}"></p>
+            </div>
+
+            <div class="agenda-grade-campos">
+                <div class="agenda-campo">
+                    <label class="agenda-label" for="barbeiroId">Barbeiro <span class="agenda-obrigatorio" aria-hidden="true">*</span></label>
+                    <select class="agenda-input" th:field="*{barbeiroId}" required>
+                        <option value="">Selecione um barbeiro</option>
+                        <option th:each="barbeiro : ${barbeiros}" th:value="${barbeiro.id}" th:text="${barbeiro.nome}">Barbeiro</option>
+                    </select>
+                    <p class="agenda-dica" th:if="${#lists.isEmpty(barbeiros)}">Nenhum barbeiro ativo cadastrado ainda.</p>
+                    <p class="agenda-erro-campo" role="alert" th:if="${#fields.hasErrors('barbeiroId')}" th:errors="*{barbeiroId}"></p>
+                </div>
+                <div class="agenda-campo">
+                    <label class="agenda-label" for="servicoId">Serviço <span class="agenda-obrigatorio" aria-hidden="true">*</span></label>
+                    <select class="agenda-input" th:field="*{servicoId}" required>
+                        <option value="">Selecione um serviço</option>
+                        <option th:each="servico : ${servicos}" th:value="${servico.id}" th:text="${servico.nome}">Serviço</option>
+                    </select>
+                    <p class="agenda-dica" th:if="${#lists.isEmpty(servicos)}">Nenhum serviço cadastrado ainda.</p>
+                    <p class="agenda-erro-campo" role="alert" th:if="${#fields.hasErrors('servicoId')}" th:errors="*{servicoId}"></p>
+                </div>
+            </div>
+
+            <div class="agenda-grade-campos">
+                <div class="agenda-campo">
+                    <label class="agenda-label" for="data">Data <span class="agenda-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="agenda-input" type="date" th:field="*{data}" required>
+                    <p class="agenda-erro-campo" role="alert" th:if="${#fields.hasErrors('data')}" th:errors="*{data}"></p>      
+                </div>
+                <div class="agenda-campo">
+                    <label class="agenda-label" for="hora">Horário <span class="agenda-obrigatorio" aria-hidden="true">*</span></label>
+                    <input class="agenda-input" type="time" th:field="*{hora}" required>
+                    <p class="agenda-erro-campo" role="alert" th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}"></p>
+                </div>
+            </div>
+
+            <div class="agenda-modal__acoes">
+                <button type="button" class="agenda-botao-cancelar" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="agenda-botao-primario">Agendar</button>
+            </div>
+
+        </form>
+    </dialog>
 
     <script th:src="@{/js/agendamentos.js}"></script>
 </body>

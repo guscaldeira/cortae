@@ -2,6 +2,7 @@ package com.cortae.cortae.service;
 
 import com.cortae.cortae.model.Agendamento;
 import com.cortae.cortae.repository.AgendamentoRepository;
+import com.cortae.cortae.exception.NegocioException;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,6 +26,8 @@ public class AgendamentoService {
         LocalDateTime fim = inicio.plusMinutes(duracaoMinutos);
         novoAgendamento.setDataHoraFim(fim);
 
+        novoAgendamento.setValorCobrado(novoAgendamento.getServico().getPreco());
+
         validarConflitoDeHorario(novoAgendamento.getBarbeiro().getId(), inicio, fim, null);
 
         novoAgendamento.setStatus(Agendamento.Status.PENDENTE);
@@ -47,7 +50,7 @@ public class AgendamentoService {
                 continue;
             }
 
-            throw new RuntimeException("Esse barbeiro já possui um agendamento nesse horário.");
+            throw new NegocioException("Esse barbeiro já possui um agendamento nesse horário.");
         }
     }
 

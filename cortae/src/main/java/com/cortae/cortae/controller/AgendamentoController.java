@@ -2,20 +2,31 @@ package com.cortae.cortae.controller;
 
 import com.cortae.cortae.dto.AgendaBloco;
 import com.cortae.cortae.dto.AgendaColuna;
+import com.cortae.cortae.dto.AgendamentoForm;
+import com.cortae.cortae.exception.NegocioException;
 import com.cortae.cortae.model.Agendamento;
 import com.cortae.cortae.model.Barbearia;
+import com.cortae.cortae.model.Cliente;
 import com.cortae.cortae.model.Equipe;
+import com.cortae.cortae.model.Servico;
 import com.cortae.cortae.security.UsuarioDetails;
 import com.cortae.cortae.service.AgendamentoService;
 import com.cortae.cortae.service.BarbeariaService;
+import com.cortae.cortae.service.ClienteService;
 import com.cortae.cortae.service.EquipeService;
+import com.cortae.cortae.service.ServicoService;
 
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,6 +37,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 @Controller
@@ -41,34 +53,91 @@ public class AgendamentoController {
     private final AgendamentoService agendamentoService;
     private final BarbeariaService barbeariaService;
     private final EquipeService equipeService;
+    private final ClienteService clienteService;
+    private final ServicoService servicoService;
 
-    public AgendamentoController(AgendamentoService agendamentoService, BarbeariaService barbeariaService,EquipeService equipeService) {
+    public AgendamentoController(AgendamentoService agendamentoService, BarbeariaService barbeariaService, EquipeService equipeService, ClienteService clienteService, ServicoService servicoService) {
         this.agendamentoService = agendamentoService;
         this.barbeariaService = barbeariaService;
         this.equipeService = equipeService;
+        this.clienteService = clienteService;
+        this.servicoService = servicoService;
     }
 
     @GetMapping("/agendamentos")
-    public String agenda(@AuthenticationPrincipal UsuarioDetails detalhes,
-                         @RequestParam(required = false)
-                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
-                         @RequestParam(required = false) Long barbeiro,
-                         Model model) {
+    public String agenda(@AuthenticationPrincipal UsuarioDetails detalhes, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data, @RequestParam(required = false) Long barbeiro, @RequestParam(defaultValue = "false") boolean novo, Model model) {
 
-        Optional<Barbearia> barbearia = barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId());
+        Optional<Barbearia> barbearia = barbeariaService.buscarPorUsuarioId(detalhes. getUsuario().getId());
         if (barbearia.isEmpty()) {
             return "redirect:/onboarding/barbearia";
         }
-        Long barbeariaId = barbearia.get().getId();
-        model.addAttribute("barbearia", barbearia.get());
 
+        LocalDate dia = (data != null) ? data : LocalDate.now();
+        montarPagina(barbearia.get(), dia, barbeiro, model);
+
+        AgendamentoForm formulario = new AgendamentoForm();
+        formulario.setData(dia);
+        model.addAttribute("agendamentoForm", formulario);
+        if (novo) {
+            model.addAttribute("abrirModal", true);
+        }
+        return "agendamentos";
+    }
+
+    @PostMapping("/agendamentos")
+    public String cadastrar(@AuthenticationPrincipal UsuarioDetails detalhes, @Valid @ModelAttribute("agendamentoForm") AgendamentoForm formulario, BindingResult bindingResult, RedirectAttributes redirectAttributes, Model model) {
+
+        Optional<Barbearia> encontrada = barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId());
+        if (encontrada.isEmpty()) {
+            return "redirect:/onboarding/barbearia";
+        }
+        Barbearia barbearia = encontrada.get();
+        Long barbeariaId = barbearia.getId();
+
+        Cliente cliente = buscarPorId(clientesAtivos(barbeariaId), formulario.getClienteId(), Cliente::getId);
+        if (formulario.getClienteId() != null && cliente == null) {
+            bindingResult.rejectValue("clienteId", "cliente.invalido", "Selecione um cliente válido.");
+        }
+
+        Equipe barbeiro = buscarPorId(barbeirosAtivos(barbeariaId), formulario.getBarbeiroId(), Equipe::getId);
+        if (formulario.getBarbeiroId() != null && barbeiro == null) {
+            bindingResult.rejectValue("barbeiroId", "barbeiro.invalido", "Selecione um barbeiro válido.");
+        }
+
+        Servico servico = buscarPorId(servicoService.listarPorBarbearia(barbeariaId), formulario.getServicoId(), Servico::getId);
+        if (formulario.getServicoId() != null && servico == null) {
+            bindingResult.rejectValue("servicoId", "servico.invalido", "Selecione um serviço válido.");
+        }
+
+        if (!bindingResult.hasErrors()) {
+            Agendamento agendamento = new Agendamento();
+            agendamento.setCliente(cliente);
+            agendamento.setBarbeiro(barbeiro);
+            agendamento.setServico(servico);
+            agendamento.setBarbearia(barbearia);
+            agendamento.setDataHoraInicio(LocalDateTime.of(formulario.getData(), formulario.getHora()));
+
+            try {
+                agendamentoService.criarAgendamento(agendamento);
+                redirectAttributes.addFlashAttribute("sucesso", "Agendamento criado com sucesso.");
+                redirectAttributes.addAttribute("data", formulario.getData().toString());
+                return "redirect:/agendamentos";
+            } catch (NegocioException e) {
+                bindingResult.rejectValue("hora", "horario.indisponivel", e.getMessage());
+            }
+        }
+
+        LocalDate dia = (formulario.getData() != null) ? formulario.getData() : LocalDate.now();
+        montarPagina(barbearia, dia, null, model);
+        model.addAttribute("abrirModal", true);
+        return "agendamentos";
+    }
+
+    private void montarPagina(Barbearia barbearia, LocalDate dia, Long barbeiro, Model model) {
+        Long barbeariaId = barbearia.getId();
         LocalDate hoje = LocalDate.now();
-        LocalDate dia = (data != null) ? data : hoje;
 
-        List<Equipe> barbeiros = equipeService.listarPorBarbearia(barbeariaId).stream()
-                .filter(e -> e.getStatus() == Equipe.Status.ATIVO)
-                .sorted(Comparator.comparing(Equipe::getNome, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        List<Equipe> barbeiros = barbeirosAtivos(barbeariaId);
 
         Long barbeiroSelecionado = barbeiros.stream()
                 .map(Equipe::getId)
@@ -103,7 +172,10 @@ public class AgendamentoController {
 
         String titulo = dia.format(TITULO_DIA);
 
+        model.addAttribute("barbearia", barbearia);
         model.addAttribute("barbeiros", barbeiros);
+        model.addAttribute("clientes", clientesAtivos(barbeariaId));
+        model.addAttribute("servicos", servicoService.listarPorBarbearia(barbeariaId));
         model.addAttribute("barbeiroSelecionado", barbeiroSelecionado);
         model.addAttribute("colunas", colunas);
         model.addAttribute("horas", IntStream.range(horaInicial, horaFinal)
@@ -116,7 +188,24 @@ public class AgendamentoController {
         model.addAttribute("ehHoje", dia.equals(hoje));
         model.addAttribute("tituloDia", Character.toUpperCase(titulo.charAt(0)) + titulo.substring(1));
         model.addAttribute("semAgendamentos", agendamentos.isEmpty());
-        return "agendamentos";
+    }
+
+    private List<Equipe> barbeirosAtivos(Long barbeariaId) {
+        return equipeService.listarPorBarbearia(barbeariaId).stream().filter(e -> e.getStatus() == Equipe.Status.ATIVO).sorted(Comparator.comparing(Equipe::getNome, String.CASE_INSENSITIVE_ORDER)).toList();
+    }
+
+    private List<Cliente> clientesAtivos(Long barbeariaId) {
+        return clienteService.listarPorBarbearia(barbeariaId).stream().filter(c -> c.getStatus() == Cliente.Status.ATIVO).sorted(Comparator.comparing(Cliente::getNome, String.CASE_INSENSITIVE_ORDER)).toList();
+    }
+
+    private <T> T buscarPorId(List<T> itens, Long id, Function<T, Long> obterId) {
+        if (id == null) {
+            return null;
+        }
+        return itens.stream()
+                .filter(item -> obterId.apply(item).equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
     private AgendaBloco paraBloco(Agendamento a, LocalDate dia, int horaInicial) {
@@ -143,5 +232,4 @@ public class AgendamentoController {
             default -> "dourado";
         };
     }
-
 }
