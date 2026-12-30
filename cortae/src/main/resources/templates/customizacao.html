@@ -89,16 +89,16 @@
                                     <td th:text="${diasSemana[i.index]}"></td>
                                     <td>
                                         <label class="custom__alternar">
-                                            <input type="checkbox" class="custom__alternar-entrada" data-alternar-dia th:field="*{horarios[__${i.index}__].aberto}">
+                                            <input type="checkbox" class="custom__alternar-entrada" data-alternar-dia th:field="*{horarios[__${i.index}__].aberto}" th:attr="aria-label=|Funcionamento na ${diasSemana[i.index]}|">
                                             <span class="custom__alternar-trilho"></span>
                                             <span class="custom__alternar-texto"></span>
                                         </label>
                                     </td>
                                     <td>
-                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].abertura}" th:disabled="${!horario.aberto}">
+                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].abertura}" th:disabled="${!horario.aberto}" th:attr="aria-label=|Abertura na ${diasSemana[i.index]}|">
                                     </td>
                                     <td>
-                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].fechamento}" th:disabled="${!horario.aberto}">
+                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].fechamento}" th:disabled="${!horario.aberto}" th:attr="aria-label=|Fechamento na ${diasSemana[i.index]}|">
                                     </td>
                                 </tr>
                             </tbody>
