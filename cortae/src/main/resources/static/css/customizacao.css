@@ -1,0 +1,336 @@
+.custom {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    font-family: 'Hanken Grotesk', sans-serif;
+}
+
+.custom__cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.custom__titulo {
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 56px;
+    letter-spacing: -0.02em;
+    color: #ebe1d5;
+}
+
+.custom__subtitulo {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 24px;
+    color: #d3c4b1;
+}
+
+.custom__salvar {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #a47716;
+    color: #040403;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.custom__salvar:hover {
+    background: #b8851d;
+}
+
+.custom__sucesso {
+    padding: 12px 16px;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 8px;
+    background: rgba(244, 190, 89, 0.08);
+    color: #f4be59;
+    font-size: 14px;
+}
+
+.custom__grade {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.custom__coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.custom__coluna--esquerda {
+    grid-column: span 7;
+}
+
+.custom__coluna--direita {
+    grid-column: span 5;
+}
+
+.custom__cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 25px;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 12px;
+    background: #1a1712;
+}
+
+.custom__cartao-titulo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 32px;
+    color: #ebe1d5;
+}
+
+.custom__cartao-titulo .bi {
+    font-size: 20px;
+    color: #f4be59;
+}
+
+.custom__cartao--em-breve {
+    gap: 12px;
+}
+
+.custom__texto {
+    font-size: 14px;
+    line-height: 20px;
+    color: #d3c4b1;
+}
+
+.custom__selo {
+    padding: 2px 8px;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 9999px;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    color: #f4be59;
+}
+
+.custom__identidade {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.custom__logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 128px;
+    height: 128px;
+    border: 2px dashed rgba(211, 196, 177, 0.25);
+    border-radius: 8px;
+    background: #040403;
+    color: #d3c4b1;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.custom__logo .bi {
+    font-size: 24px;
+}
+
+.custom__campos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 220px;
+}
+
+.custom__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.custom__campo label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #d3c4b1;
+}
+
+.custom__campo input {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1px solid #6b7280;
+    border-radius: 6px;
+    background: #1a1712;
+    color: #ebe1d5;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.custom__campo input:focus {
+    outline: none;
+    border-color: #f4be59;
+    box-shadow: 0 0 0 1px #f4be59;
+}
+
+.custom__erro {
+    font-size: 13px;
+    color: #f0a3a3;
+}
+
+.custom__tabela-rolagem {
+    overflow-x: auto;
+}
+
+.custom__tabela {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.custom__tabela th {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(211, 196, 177, 0.15);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-align: left;
+    color: #d3c4b1;
+}
+
+.custom__tabela td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(211, 196, 177, 0.15);
+    font-size: 16px;
+    color: #ebe1d5;
+}
+
+.custom__tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.custom__alternar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.custom__alternar-entrada {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.custom__alternar-trilho {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #39342c;
+    transition: background 0.2s;
+}
+
+.custom__alternar-trilho::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ebe1d5;
+    transition: transform 0.2s;
+}
+
+.custom__alternar-entrada:checked ~ .custom__alternar-trilho {
+    background: #a47716;
+}
+
+.custom__alternar-entrada:checked ~ .custom__alternar-trilho::after {
+    transform: translateX(16px);
+}
+
+.custom__alternar-entrada:focus-visible ~ .custom__alternar-trilho {
+    outline: 2px solid #f4be59;
+    outline-offset: 2px;
+}
+
+.custom__alternar-texto {
+    font-size: 12px;
+    font-weight: 500;
+    color: #d3c4b1;
+}
+
+.custom__alternar-texto::before {
+    content: "Fechado";
+}
+
+.custom__alternar-entrada:checked ~ .custom__alternar-texto {
+    color: #f4be59;
+}
+
+.custom__alternar-entrada:checked ~ .custom__alternar-texto::before {
+    content: "Aberto";
+}
+
+.custom__hora {
+    padding: 5px 9px;
+    border: 1px solid #6b7280;
+    border-radius: 4px;
+    background: #1a1712;
+    color: #ebe1d5;
+    font-family: inherit;
+    font-size: 14px;
+    color-scheme: dark;
+}
+
+.custom__hora:focus {
+    outline: none;
+    border-color: #f4be59;
+}
+
+.custom__hora:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .custom__titulo {
+        font-size: 36px;
+        line-height: 44px;
+    }
+
+    .custom__grade {
+        grid-template-columns: 1fr;
+    }
+
+    .custom__coluna--esquerda,
+    .custom__coluna--direita {
+        grid-column: auto;
+    }
+}

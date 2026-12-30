@@ -15,6 +15,8 @@ import com.cortae.cortae.service.BarbeariaService;
 import com.cortae.cortae.service.ClienteService;
 import com.cortae.cortae.service.EquipeService;
 import com.cortae.cortae.service.ServicoService;
+import com.cortae.cortae.model.HorarioFuncionamento;
+import com.cortae.cortae.service.HorarioFuncionamentoService;
 
 
 import jakarta.validation.Valid;
@@ -58,13 +60,15 @@ public class AgendamentoController {
     private final EquipeService equipeService;
     private final ClienteService clienteService;
     private final ServicoService servicoService;
-
-    public AgendamentoController(AgendamentoService agendamentoService, BarbeariaService barbeariaService, EquipeService equipeService, ClienteService clienteService, ServicoService servicoService) {
+    private final HorarioFuncionamentoService horarioService;
+    
+    public AgendamentoController(AgendamentoService agendamentoService, BarbeariaService barbeariaService, EquipeService equipeService, ClienteService clienteService, ServicoService servicoService, HorarioFuncionamentoService horarioService) {
         this.agendamentoService = agendamentoService;
         this.barbeariaService = barbeariaService;
         this.equipeService = equipeService;
         this.clienteService = clienteService;
         this.servicoService = servicoService;
+        this.horarioService = horarioService;
     }
 
     @GetMapping("/agendamentos")
@@ -150,8 +154,12 @@ public class AgendamentoController {
 
         List<Equipe> barbeirosDaGrade = equipeService.listarPorBarbearia(barbeariaId).stream().filter(e -> e.getStatus() == Equipe.Status.ATIVO || idsComAgendamento.contains(e.getId())).sorted(Comparator.comparing(Equipe::getNome, String.CASE_INSENSITIVE_ORDER)).toList();
 
-        int horaInicial = Math.min(HORA_INICIAL_PADRAO, agendamentos.stream().mapToInt(a -> a.getDataHoraInicio().getHour()).min().orElse(HORA_INICIAL_PADRAO));
-        int horaFinal = Math.max(HORA_FINAL_PADRAO, agendamentos.stream().mapToInt(a -> (minutoDoDia(a.getDataHoraFim(), dia) + 59) / 60).max().orElse(HORA_FINAL_PADRAO));
+        Optional<HorarioFuncionamento> horarioDoDia = horarioService.abertoNoDia(barbeariaId, dia.getDayOfWeek());
+        int inicioPadrao = horarioDoDia.map(h -> h.getAbertura().getHour()).orElse(HORA_INICIAL_PADRAO);
+        int fimPadrao = horarioDoDia.map(h -> h.getFechamento().getHour() + (h.getFechamento().getMinute() > 0 ? 1 : 0)).orElse(HORA_FINAL_PADRAO);
+
+        int horaInicial = Math.min(inicioPadrao, agendamentos.stream().mapToInt(a -> a.getDataHoraInicio().getHour()).min().orElse(inicioPadrao));
+        int horaFinal = Math.max(fimPadrao, agendamentos.stream().mapToInt(a -> (minutoDoDia(a.getDataHoraFim(), dia) + 59) / 60).max().orElse(fimPadrao));        
 
         List<AgendaColuna> colunas = new ArrayList<>();
         for (Equipe b : barbeirosDaGrade) {

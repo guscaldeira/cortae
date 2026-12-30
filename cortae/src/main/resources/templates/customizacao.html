@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customização - Cortaê</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/app-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/customizacao.css}">
+</head>
+<body class="pagina-app">
+    <div th:replace="~{fragments/menu-lateral :: menu('customizacao')}"></div>
+
+    <main class="app-conteudo">
+        <div class="app-conteudo__interno">
+            <form class="custom" th:action="@{/customizacao}" th:object="${customizacaoForm}" method="post">
+                <header class="custom__cabecalho">
+                    <div>
+                        <h1 class="custom__titulo">Customização</h1>
+                        <p class="custom__subtitulo">Personalize a identidade e as configurações do seu estúdio</p>
+                    </div>
+                    <button type="submit" class="custom__salvar">Salvar alterações</button>
+                </header>
+
+                <p class="custom__sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+                <div class="custom__grade">
+                    <div class="custom__coluna custom__coluna--esquerda">
+                        <section class="custom__cartao">
+                            <h2 class="custom__cartao-titulo"><i class="bi bi-shop"></i> Identidade da barbearia</h2>
+                            <div class="custom__identidade">
+                                <div class="custom__logo" aria-disabled="true">
+                                    <i class="bi bi-upload"></i>
+                                    <span>Upload do logo</span>
+                                    <span class="custom__selo">Em breve</span>
+                                </div>
+                                <div class="custom__campos">
+                                    <div class="custom__campo">
+                                        <label for="nomeBarbearia">Nome da barbearia</label>
+                                        <input type="text" th:field="*{nomeBarbearia}" maxlength="100" required>
+                                        <p class="custom__erro" th:if="${#fields.hasErrors('nomeBarbearia')}" th:errors="*{nomeBarbearia}"></p>
+                                    </div>
+                                    <div class="custom__campo">
+                                        <label for="slogan">Slogan</label>
+                                        <input type="text" th:field="*{slogan}" maxlength="150">
+                                        <p class="custom__erro" th:if="${#fields.hasErrors('slogan')}" th:errors="*{slogan}"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="custom__cartao custom__cartao--em-breve">
+                            <h2 class="custom__cartao-titulo"><i class="bi bi-palette"></i> Cores da marca <span class="custom__selo">Em breve</span></h2>
+                            <p class="custom__texto">Defina a cor de destaque e a cor de fundo da sua marca.</p>
+                        </section>
+                    </div>
+
+                    <div class="custom__coluna custom__coluna--direita">
+                        <section class="custom__cartao custom__cartao--em-breve">
+                            <h2 class="custom__cartao-titulo"><i class="bi bi-bell"></i> Notificações <span class="custom__selo">Em breve</span></h2>
+                            <p class="custom__texto">Lembretes de agendamento para os clientes e avisos para a sua equipe.</p>
+                        </section>
+
+                        <section class="custom__cartao custom__cartao--em-breve">
+                            <h2 class="custom__cartao-titulo"><i class="bi bi-calendar-check"></i> Preferências de agenda <span class="custom__selo">Em breve</span></h2>
+                            <p class="custom__texto">Duração padrão dos atendimentos, intervalo entre agendamentos e agendamento online.</p>
+                        </section>
+                    </div>
+                </div>
+
+                <section class="custom__cartao custom__cartao--largo">
+                    <h2 class="custom__cartao-titulo"><i class="bi bi-clock"></i> Horário de funcionamento</h2>
+                    <p class="custom__erro" th:if="${erroHorarios}" th:text="${erroHorarios}"></p>
+                    <div class="custom__tabela-rolagem">
+                        <table class="custom__tabela">
+                            <thead>
+                                <tr>
+                                    <th>Dia da semana</th>
+                                    <th>Status</th>
+                                    <th>Abertura</th>
+                                    <th>Fechamento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="horario, i : *{horarios}">
+                                    <td th:text="${diasSemana[i.index]}"></td>
+                                    <td>
+                                        <label class="custom__alternar">
+                                            <input type="checkbox" class="custom__alternar-entrada" data-alternar-dia th:field="*{horarios[__${i.index}__].aberto}">
+                                            <span class="custom__alternar-trilho"></span>
+                                            <span class="custom__alternar-texto"></span>
+                                        </label>
+                                    </td>
+                                    <td>
+                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].abertura}" th:disabled="${!horario.aberto}">
+                                    </td>
+                                    <td>
+                                        <input type="time" class="custom__hora" th:field="*{horarios[__${i.index}__].fechamento}" th:disabled="${!horario.aberto}">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+
+            </form>
+        </div>
+    </main>
+
+    <script th:src="@{/js/customizacao.js}"></script>
+    
+</body>
+</html>

@@ -25,6 +25,9 @@ public class Barbearia {
     @Column(length = 250)
     private String descricao;
 
+    @Column(length = 150)
+    private String slogan;
+    
     private String cnpj;
 
     @Column(nullable = false)

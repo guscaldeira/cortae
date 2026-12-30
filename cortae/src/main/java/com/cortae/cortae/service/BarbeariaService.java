@@ -57,4 +57,9 @@ public class BarbeariaService {
         return barbeariaRepository.save(barbearia);
     }
 
+    public Barbearia atualizarIdentidade(Barbearia barbearia, String nome, String slogan) {
+        barbearia.setNomeBarbearia(nome);
+        barbearia.setSlogan(slogan == null || slogan.isBlank() ? null : slogan);
+        return barbeariaRepository.save(barbearia);
+    }
 }
