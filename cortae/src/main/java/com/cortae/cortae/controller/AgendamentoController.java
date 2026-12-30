@@ -16,6 +16,7 @@ import com.cortae.cortae.service.ClienteService;
 import com.cortae.cortae.service.EquipeService;
 import com.cortae.cortae.service.ServicoService;
 
+
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,6 +40,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 public class AgendamentoController {
@@ -139,21 +142,19 @@ public class AgendamentoController {
 
         List<Equipe> barbeiros = barbeirosAtivos(barbeariaId);
 
-        Long barbeiroSelecionado = barbeiros.stream()
-                .map(Equipe::getId)
-                .filter(id -> id.equals(barbeiro))
-                .findFirst()
-                .orElse(null);
+        Long barbeiroSelecionado = barbeiros.stream().map(Equipe::getId).filter(id -> id.equals(barbeiro)).findFirst().orElse(null);
 
         List<Agendamento> agendamentos = agendamentoService.listarDoDia(barbeariaId, dia);
 
-        int horaInicial = Math.min(HORA_INICIAL_PADRAO, agendamentos.stream()
-                .mapToInt(a -> a.getDataHoraInicio().getHour()).min().orElse(HORA_INICIAL_PADRAO));
-        int horaFinal = Math.max(HORA_FINAL_PADRAO, agendamentos.stream()
-                .mapToInt(a -> (minutoDoDia(a.getDataHoraFim(), dia) + 59) / 60).max().orElse(HORA_FINAL_PADRAO));
+        Set<Long> idsComAgendamento = agendamentos.stream().map(a -> a.getBarbeiro().getId()).collect(Collectors.toSet());
+
+        List<Equipe> barbeirosDaGrade = equipeService.listarPorBarbearia(barbeariaId).stream().filter(e -> e.getStatus() == Equipe.Status.ATIVO || idsComAgendamento.contains(e.getId())).sorted(Comparator.comparing(Equipe::getNome, String.CASE_INSENSITIVE_ORDER)).toList();
+
+        int horaInicial = Math.min(HORA_INICIAL_PADRAO, agendamentos.stream().mapToInt(a -> a.getDataHoraInicio().getHour()).min().orElse(HORA_INICIAL_PADRAO));
+        int horaFinal = Math.max(HORA_FINAL_PADRAO, agendamentos.stream().mapToInt(a -> (minutoDoDia(a.getDataHoraFim(), dia) + 59) / 60).max().orElse(HORA_FINAL_PADRAO));
 
         List<AgendaColuna> colunas = new ArrayList<>();
-        for (Equipe b : barbeiros) {
+        for (Equipe b : barbeirosDaGrade) {
             if (barbeiroSelecionado != null && !b.getId().equals(barbeiroSelecionado)) {
                 continue;
             }
@@ -169,6 +170,8 @@ public class AgendamentoController {
                 agoraTopoPx = (agoraMin - horaInicial * 60) * PX_POR_HORA / 60;
             }
         }
+
+        boolean semAgendamentos = agendamentos.stream().noneMatch(a -> barbeiroSelecionado == null || a.getBarbeiro().getId().equals(barbeiroSelecionado));
 
         String titulo = dia.format(TITULO_DIA);
 
@@ -187,7 +190,7 @@ public class AgendamentoController {
         model.addAttribute("diaSeguinte", dia.plusDays(1));
         model.addAttribute("ehHoje", dia.equals(hoje));
         model.addAttribute("tituloDia", Character.toUpperCase(titulo.charAt(0)) + titulo.substring(1));
-        model.addAttribute("semAgendamentos", agendamentos.isEmpty());
+        model.addAttribute("semAgendamentos", semAgendamentos);
     }
 
     private List<Equipe> barbeirosAtivos(Long barbeariaId) {
