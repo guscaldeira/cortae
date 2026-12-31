@@ -71,6 +71,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 visiveis++;
             }
         });
-        vazio.hidden = visiveis > 0;
+        vazio.textContent = visiveis > 0 ? '' : 'Nenhuma pergunta encontrada.';
     });
 });
