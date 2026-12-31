@@ -4,6 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
         filtro.addEventListener('change', () => filtro.form.submit());
     }
 
+    document.querySelectorAll('.agenda__concluir').forEach(formulario => {
+        formulario.addEventListener('submit', evento => {
+            if (!window.confirm(formulario.dataset.confirmar)) {
+                evento.preventDefault();
+            }
+        });
+    });
+    
     const modal = document.getElementById('modal-novo-agendamento');
     if (!modal) {
         return;

@@ -22,6 +22,7 @@ import com.cortae.cortae.service.HorarioFuncionamentoService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -140,6 +141,30 @@ public class AgendamentoController {
         return "agendamentos";
     }
 
+    @PostMapping("/agendamentos/{id}/concluir")
+    public String concluir(@AuthenticationPrincipal UsuarioDetails detalhes, @PathVariable Long id, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data, @RequestParam(required = false) Long barbeiro, RedirectAttributes redirectAttributes) {
+
+        Optional<Barbearia> barbearia = barbeariaService.buscarPorUsuarioId(detalhes.getUsuario().getId());
+        if (barbearia.isEmpty()) {
+            return "redirect:/onboarding/barbearia";
+        }
+
+        try {
+            agendamentoService.concluir(id, barbearia.get().getId());
+            redirectAttributes.addFlashAttribute("sucesso", "Atendimento concluído.");
+        } catch (NegocioException e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
+
+        if (data != null) {
+            redirectAttributes.addAttribute("data", data.toString());
+        }
+        if (barbeiro != null) {
+            redirectAttributes.addAttribute("barbeiro", barbeiro);
+        }
+        return "redirect:/agendamentos";
+    }
+
     private void montarPagina(Barbearia barbearia, LocalDate dia, Long barbeiro, Model model) {
         Long barbeariaId = barbearia.getId();
         LocalDate hoje = LocalDate.now();
@@ -223,13 +248,8 @@ public class AgendamentoController {
         int inicioMin = minutoDoDia(a.getDataHoraInicio(), dia);
         int fimMin = minutoDoDia(a.getDataHoraFim(), dia);
         String horario = a.getDataHoraInicio().format(HORA) + " – " + a.getDataHoraFim().format(HORA);
-        return new AgendaBloco(
-                a.getCliente().getNome(),
-                a.getServico().getNome(),
-                horario,
-                classeDoStatus(a.getStatus()),
-                (inicioMin - horaInicial * 60) * PX_POR_HORA / 60,
-                (fimMin - inicioMin) * PX_POR_HORA / 60);
+        boolean podeConcluir = a.getStatus() != Agendamento.Status.CONCLUIDO && a.getStatus() != Agendamento.Status.CANCELADO && !a.getDataHoraInicio().isAfter(LocalDateTime.now());
+        return new AgendaBloco(a.getId(), a.getCliente().getNome(), a.getServico().getNome(), horario, classeDoStatus(a.getStatus()), (inicioMin - horaInicial * 60) * PX_POR_HORA / 60, (fimMin - inicioMin) * PX_POR_HORA / 60, podeConcluir);
     }
 
     private int minutoDoDia(LocalDateTime momento, LocalDate dia) {

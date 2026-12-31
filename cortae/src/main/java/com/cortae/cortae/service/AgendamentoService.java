@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Objects;
 
 @Service
 public class AgendamentoService {
@@ -105,5 +106,22 @@ public class AgendamentoService {
 
     public Agendamento cancelar(Long id) {
         return alterarStatus(id, Agendamento.Status.CANCELADO);
+    }
+
+    public void concluir(Long agendamentoId, Long barbeariaId) {
+        Agendamento agendamento = agendamentoRepository.findById(agendamentoId)
+                .filter(a -> Objects.equals(a.getBarbearia().getId(), barbeariaId))
+                .orElseThrow(() -> new NegocioException("Agendamento não encontrado."));
+
+        if (agendamento.getStatus() == Agendamento.Status.CONCLUIDO || agendamento.getStatus() == Agendamento.Status.CANCELADO) {
+            throw new NegocioException("Este agendamento não pode ser concluído.");
+        }
+
+        if (agendamento.getDataHoraInicio().isAfter(LocalDateTime.now())) {
+            throw new NegocioException("Só é possível concluir um agendamento que já começou.");
+        }
+
+        agendamento.setStatus(Agendamento.Status.CONCLUIDO);
+        agendamentoRepository.save(agendamento);
     }
 }

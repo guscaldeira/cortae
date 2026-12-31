@@ -42,6 +42,7 @@
                 </div>
             </header>
             <p class="agenda__sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+            <p class="agenda__erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
             <section class="agenda__data">
                 <a class="agenda__seta" aria-label="Dia anterior" th:href="@{/agendamentos(data=${diaAnterior},barbeiro=${barbeiroSelecionado})}"><i class="bi bi-chevron-left"></i></a>
                 <h2 class="agenda__data-titulo" th:text="${tituloDia}">Dia</h2>
@@ -80,9 +81,15 @@
                             <div class="agenda__bloco"
                              th:each="bloco : ${coluna.blocos}"
                              th:classappend="'agenda__bloco--' + ${bloco.classeStatus}"
+                             th:attrappend="class=${bloco.podeConcluir} ? ' agenda__bloco--com-acao'"
                              th:style="'--topo:' + ${bloco.topoPx} + 'px;--alt:' + ${bloco.alturaPx} + 'px'">
                                 <span class="agenda__bloco-cliente" th:text="${bloco.cliente}">Cliente</span>
                                 <span class="agenda__bloco-detalhe" th:text="${bloco.servico} + ' · ' + ${bloco.horario}">Serviço</span>
+                                <form class="agenda__concluir" th:if="${bloco.podeConcluir}" method="post" th:action="@{/agendamentos/{id}/concluir(id=${bloco.id})}" th:data-confirmar="|Concluir o atendimento de ${bloco.cliente}?|">
+                                    <input type="hidden" name="data" th:value="${dia}">
+                                    <input type="hidden" name="barbeiro" th:if="${barbeiroSelecionado != null}" th:value="${barbeiroSelecionado}">
+                                    <button type="submit" class="agenda__bloco-concluir" th:attr="aria-label=|Concluir atendimento de ${bloco.cliente}|,title=|Concluir atendimento de ${bloco.cliente}|"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
+                                </form>
                             </div>
                         </div>
 
