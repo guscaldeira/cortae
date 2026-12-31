@@ -1,0 +1,333 @@
+.suporte {
+    display: block;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 0 64px;
+}
+
+.suporte__cabecalho {
+    text-align: center;
+}
+
+.suporte__titulo {
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 56px;
+    color: #f4be59;
+}
+
+.suporte__subtitulo {
+    margin-top: 8px;
+    font-size: 18px;
+    color: #d3c4b1;
+}
+
+.suporte__busca {
+    position: relative;
+    max-width: 672px;
+    margin: 48px auto 0;
+}
+
+.suporte__busca i {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #ebe1d5;
+}
+
+.suporte__busca input {
+    width: 100%;
+    height: 58px;
+    padding: 0 16px 0 48px;
+    box-sizing: border-box;
+    background: #1a1a18;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 8px;
+    color: #ebe1d5;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 16px;
+}
+
+.suporte__busca input::placeholder {
+    color: #b3a590;
+}
+
+.suporte__busca input:focus {
+    outline: none;
+    border-color: #f4be59;
+    box-shadow: 0 0 0 2px rgba(244, 190, 89, 0.25);
+}
+
+.suporte__categorias {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 48px;
+}
+
+.suporte__categoria {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 80px;
+    padding: 12px;
+    background: #1a1a18;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 8px;
+    color: #ebe1d5;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.suporte__categoria i {
+    font-size: 22px;
+    color: #f4be59;
+}
+
+.suporte__categoria:hover {
+    border-color: #f4be59;
+    transform: translateY(-2px);
+}
+
+.suporte__categoria:focus-visible,
+.suporte__pergunta:focus-visible,
+.suporte__botao:focus-visible,
+.suporte-modal__fechar:focus-visible {
+    outline: 2px solid #f4be59;
+    outline-offset: 2px;
+}
+
+.suporte__faq {
+    margin-top: 64px;
+}
+
+.suporte__faq-titulo {
+    text-align: center;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #f4be59;
+}
+
+.suporte__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 768px;
+    margin: 24px auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.suporte__pergunta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 24px;
+    background: #1a1a18;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 8px;
+    color: #ebe1d5;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.suporte__pergunta i {
+    flex-shrink: 0;
+    color: #f4be59;
+}
+
+.suporte__pergunta:hover {
+    border-color: #f4be59;
+}
+
+.suporte__vazio {
+    max-width: 768px;
+    margin: 24px auto 0;
+    text-align: center;
+    color: #d3c4b1;
+}
+
+.suporte__contato {
+    max-width: 768px;
+    margin: 64px auto 0;
+    padding: 48px;
+    box-sizing: border-box;
+    background: #1a1712;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.suporte__contato-titulo {
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #ebe1d5;
+}
+
+.suporte__contato-texto {
+    margin-top: 8px;
+    color: #d3c4b1;
+}
+
+.suporte__contato-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.suporte__botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.suporte__botao--principal {
+    background: #a47716;
+    color: #17130c;
+}
+
+.suporte__botao--principal:hover {
+    background: #b8851d;
+}
+
+.suporte__botao--secundario {
+    border: 1px solid #a47716;
+    color: #f4be59;
+}
+
+.suporte__botao--secundario:hover {
+    background: rgba(244, 190, 89, 0.1);
+}
+
+.suporte-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.suporte-modal--aberto {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease;
+}
+
+.suporte-modal__cartao {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 40px 40px 32px;
+    box-sizing: border-box;
+    background: #1a1712;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 12px;
+    transform: translateY(12px) scale(0.96);
+    transition: transform 0.25s ease;
+    outline: none;
+}
+
+.suporte-modal--aberto .suporte-modal__cartao {
+    transform: none;
+}
+
+.suporte-modal__fechar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    color: #f4be59;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.suporte-modal__fechar:hover {
+    background: rgba(244, 190, 89, 0.1);
+}
+
+.suporte-modal__titulo {
+    padding-right: 32px;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f4be59;
+}
+
+.suporte-modal__corpo {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #d3c4b1;
+}
+
+.suporte-modal__corpo p {
+    margin: 0 0 12px;
+}
+
+.suporte-modal__corpo ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.suporte-modal__corpo li {
+    margin-bottom: 6px;
+}
+
+body.suporte-modal-aberto {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suporte-modal,
+    .suporte-modal__cartao,
+    .suporte__categoria {
+        transition: none;
+    }
+}

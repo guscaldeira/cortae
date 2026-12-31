@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortaê - Suporte</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/app-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/suporte-logado.css}">
+</head>
+<body class="pagina-app">
+    <div th:replace="~{fragments/menu-lateral :: menu('suporte')}"></div>
+
+    <main class="app-conteudo">
+        <div class="app-conteudo__interno suporte">
+            <header class="suporte__cabecalho">
+                <h1 class="suporte__titulo">Suporte</h1>
+                <p class="suporte__subtitulo">Como podemos ajudar?</p>
+            </header>
+
+            <div class="suporte__busca">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="busca-suporte" placeholder="Pesquise sua dúvida..." aria-label="Pesquisar dúvidas" autocomplete="off">
+            </div>
+
+            <section class="suporte__categorias" aria-label="Categorias de ajuda">
+                <button type="button" class="suporte__categoria" data-alvo="cat-agendamentos" aria-haspopup="dialog">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <span>Agendamentos</span>
+                </button>
+                <button type="button" class="suporte__categoria" data-alvo="cat-servicos" aria-haspopup="dialog">
+                    <i class="bi bi-scissors" aria-hidden="true"></i>
+                    <span>Serviços</span>
+                </button>
+                <button type="button" class="suporte__categoria" data-alvo="cat-conta" aria-haspopup="dialog">
+                    <i class="bi bi-person-gear" aria-hidden="true"></i>
+                    <span>Conta e Perfil</span>
+                </button>
+                <button type="button" class="suporte__categoria" data-alvo="cat-equipe" aria-haspopup="dialog">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <span>Equipe</span>
+                </button>
+                <button type="button" class="suporte__categoria" data-alvo="cat-clientes" aria-haspopup="dialog">
+                    <i class="bi bi-person" aria-hidden="true"></i>
+                    <span>Clientes</span>
+                </button>
+                <button type="button" class="suporte__categoria" data-alvo="cat-customizacao" aria-haspopup="dialog">
+                    <i class="bi bi-gear" aria-hidden="true"></i>
+                    <span>Customização</span>
+                </button>
+            </section>
+
+            <section class="suporte__faq" aria-labelledby="faq-titulo">
+                <h2 class="suporte__faq-titulo" id="faq-titulo">Perguntas Frequentes</h2>
+                <ul class="suporte__lista">
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-1" aria-haspopup="dialog">
+                            <span>Como cadastro um novo cliente?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-2" aria-haspopup="dialog">
+                            <span>Como altero o horário de funcionamento da minha barbearia?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-3" aria-haspopup="dialog">
+                            <span>Não consigo agendar um cliente. O que pode ser?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-4" aria-haspopup="dialog">
+                            <span>Como adiciono um novo membro à equipe?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-5" aria-haspopup="dialog">
+                            <span>Os dados dos meus clientes ficam seguros?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    <li class="suporte__item">
+                        <button type="button" class="suporte__pergunta" data-alvo="faq-6" aria-haspopup="dialog">
+                            <span>Por que a agenda mostra horas diferentes em alguns dias?</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                </ul>
+                <p class="suporte__vazio" id="faq-vazio" hidden>Nenhuma pergunta encontrada.</p>
+            </section>
+
+            <section class="suporte__contato" aria-labelledby="contato-titulo">
+                <h2 class="suporte__contato-titulo" id="contato-titulo">Não encontrou o que procurava?</h2>
+                <p class="suporte__contato-texto">Nossa equipe está pronta pra te ajudar</p>
+                <div class="suporte__contato-acoes">
+                    <a class="suporte__botao suporte__botao--principal" th:href="${whatsappLink}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i>Falar no WhatsApp</a>
+                    <a class="suporte__botao suporte__botao--secundario" th:href="'mailto:' + ${emailContato}"><i class="bi bi-envelope" aria-hidden="true"></i>Enviar e-mail</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="suporte__conteudos" hidden>
+        <div id="cat-agendamentos" data-titulo="Agendamentos">
+            <p>A tela de Agendamentos mostra a agenda do dia, com uma coluna para cada barbeiro ativo. Você pode filtrar a agenda por barbeiro.</p>
+            <p>Use o botão Novo agendamento para marcar um horário escolhendo cliente, serviço, barbeiro, data e hora.</p>
+            <p>O sistema não deixa marcar dois atendimentos no mesmo horário para o mesmo barbeiro.</p>
+        </div>
+        <div id="cat-servicos" data-titulo="Serviços">
+            <p>Em Serviços ficam os serviços oferecidos pela barbearia, como corte e barba.</p>
+            <p>A duração de cada serviço é usada para calcular o horário de término do agendamento e evitar conflitos.</p>
+        </div>
+        <div id="cat-conta" data-titulo="Conta e Perfil">
+            <p>Você entra no Cortaê com o e-mail e a senha criados no cadastro.</p>
+            <p>Cada conta enxerga somente os dados da própria barbearia.</p>
+            <p>Para encerrar a sessão com segurança, use o botão Sair no menu lateral.</p>
+        </div>
+        <div id="cat-equipe" data-titulo="Equipe">
+            <p>Em Equipe você cadastra os barbeiros da sua barbearia.</p>
+            <p>Somente barbeiros ativos aparecem na agenda e podem receber agendamentos.</p>
+        </div>
+        <div id="cat-clientes" data-titulo="Clientes">
+            <p>Em Clientes você cadastra e consulta as pessoas atendidas pela barbearia.</p>
+            <p>Os clientes cadastrados ficam disponíveis para escolher ao criar um novo agendamento.</p>
+        </div>
+        <div id="cat-customizacao" data-titulo="Customização">
+            <p>Em Customização você altera o nome e o slogan da barbearia e define o horário de funcionamento de cada dia da semana.</p>
+            <p>A agenda acompanha esses horários. Logo, cores e notificações ainda estão em breve.</p>
+        </div>
+
+        <div id="faq-1" data-titulo="Como cadastro um novo cliente?">
+            <p>Abra Clientes no menu lateral, clique no botão de novo cliente, preencha os dados e salve.</p>
+            <p>Depois de salvo, o cliente já pode ser escolhido na hora de criar um agendamento.</p>
+        </div>
+        <div id="faq-2" data-titulo="Como altero o horário de funcionamento da minha barbearia?">
+            <p>Abra Customização no menu lateral.</p>
+            <p>Na tabela de horários, marque os dias em que a barbearia abre e informe a abertura e o fechamento de cada um. Desmarque os dias fechados.</p>
+            <p>A abertura precisa ser antes do fechamento. Ao terminar, clique em Salvar alterações.</p>
+        </div>
+        <div id="faq-3" data-titulo="Não consigo agendar um cliente. O que pode ser?">
+            <p>Verifique estes pontos:</p>
+            <ul>
+                <li>O barbeiro já tem outro agendamento que se sobrepõe a esse horário.</li>
+                <li>O barbeiro está inativo. Só barbeiros ativos recebem agendamentos.</li>
+                <li>O cliente ou o serviço ainda não foi cadastrado.</li>
+                <li>Algum campo do formulário ficou sem preencher.</li>
+            </ul>
+        </div>
+        <div id="faq-4" data-titulo="Como adiciono um novo membro à equipe?">
+            <p>Abra Equipe no menu lateral, cadastre o barbeiro e mantenha o status como ativo.</p>
+            <p>Assim ele passa a aparecer na agenda.</p>
+        </div>
+        <div id="faq-5" data-titulo="Os dados dos meus clientes ficam seguros?">
+            <p>O acesso ao Cortaê exige login, e cada barbearia vê somente os próprios dados.</p>
+            <p>O Cortaê ainda está em desenvolvimento, então evite cadastrar informações sensíveis além das necessárias para o atendimento.</p>
+        </div>
+        <div  id="faq-6" data-titulo="Por que a agenda mostra horas diferentes em alguns dias?">
+            <p>A agenda acompanha o horário de funcionamento definido em Customização.</p>
+            <p>Em dias fechados, ou se o horário ainda não foi configurado, ela mostra o intervalo padrão, das 8h às 20h.</p>
+            <p>Se existir um agendamento fora do horário de funcionamento, a agenda se estende para mostrá-lo.</p>
+        </div>
+    </div>
+
+    <div class="suporte-modal" id="suporte-modal">
+        <div class="suporte-modal__cartao" role="dialog" aria-modal="true" aria-labelledby="suporte-modal-titulo" tabindex="-1">
+            <button type="button" class="suporte-modal__fechar" data-fechar aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <h2 class="suporte-modal__titulo" id="suporte-modal-titulo"></h2>
+            <div class="suporte-modal__corpo" id="suporte-modal-corpo"></div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/suporte-logado.js}"></script>
+</body>
+</html>
