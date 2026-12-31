@@ -24,6 +24,9 @@ public class AgendamentoService {
 
         int duracaoMinutos = novoAgendamento.getServico().getDuracaoMinutos();
         LocalDateTime inicio = novoAgendamento.getDataHoraInicio();
+        if (inicio.isBefore(LocalDateTime.now().withSecond(0).withNano(0))) {
+            throw new NegocioException("Não é possível agendar em um horário que já passou.");
+        }
         LocalDateTime fim = inicio.plusMinutes(duracaoMinutos);
         novoAgendamento.setDataHoraFim(fim);
 
