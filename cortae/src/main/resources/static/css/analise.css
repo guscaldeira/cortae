@@ -1,0 +1,247 @@
+.analise {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.analise__topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.analise__titulo {
+    margin: 0;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 32px;
+    color: #ebe1d5;
+}
+
+.analise__subtitulo {
+    margin: 4px 0 0;
+    color: #d3c4b1;
+    font-family: 'Hanken Grotesk', sans-serif;
+}
+
+.analise__controles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.analise__periodo {
+    display: flex;
+    border: 1px solid rgba(244, 190, 89, 0.25);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.analise__periodo-item {
+    padding: 10px 18px;
+    color: #d3c4b1;
+    font-family: 'Hanken Grotesk', sans-serif;
+    text-decoration: none;
+}
+
+.analise__periodo-item:hover {
+    background: #1a1a18;
+    color: #f4be59;
+}
+
+.analise__periodo-item--ativo,
+.analise__periodo-item--ativo:hover {
+    background: #a47716;
+    color: #fff;
+}
+
+.analise__periodo-item:focus-visible {
+    outline: 2px solid #f4be59;
+    outline-offset: -2px;
+}
+
+.analise__exportar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid rgba(244, 190, 89, 0.5);
+    border-radius: 8px;
+    color: #f4be59;
+    font: inherit;
+}
+
+.analise__exportar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.analise__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.analise__card,
+.analise__painel {
+    background: #1a1712;
+    border: 1px solid rgba(244, 190, 89, 0.12);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.analise__card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.analise__card-titulo {
+    margin: 0;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 20px;
+    color: #ebe1d5;
+}
+
+.analise__card-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 32px;
+    border: 1px solid rgba(244, 190, 89, 0.3);
+    border-radius: 16px;
+    color: #f4be59;
+}
+
+.analise__card-valor {
+    margin: 16px 0 8px;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #ebe1d5;
+}
+
+.analise__variacao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 13px;
+    color: #d3c4b1;
+}
+
+.analise-alta {
+    color: #6fd08c;
+}
+
+.analise-queda {
+    color: #f0a3a3;
+}
+
+.analise__detalhes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.analise__painel-titulo {
+    margin: 0 0 20px;
+    font-family: 'Libre Caslon Text', serif;
+    font-size: 24px;
+    color: #ebe1d5;
+}
+
+.analise__vazio {
+    margin: 0;
+    color: #d3c4b1;
+    opacity: 0.8;
+}
+
+.analise__barras,
+.analise__barbeiros {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.analise__barras {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.analise__barra-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 13px;
+    color: #d3c4b1;
+}
+
+.analise__trilho {
+    height: 8px;
+    margin-top: 8px;
+    background: rgba(211, 196, 177, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.analise__preenchimento {
+    height: 100%;
+    background: #a47716;
+    border-radius: 4px;
+}
+
+.analise__barbeiro {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    font-family: 'Hanken Grotesk', sans-serif;
+}
+
+.analise__iniciais {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(244, 190, 89, 0.12);
+    color: #f4be59;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.analise__barbeiro-info,
+.analise__barbeiro-valor {
+    display: flex;
+    flex-direction: column;
+}
+
+.analise__barbeiro-valor {
+    text-align: right;
+}
+
+.analise__barbeiro-info strong,
+.analise__barbeiro-valor strong {
+    color: #ebe1d5;
+}
+
+.analise__barbeiro-info span {
+    font-size: 12px;
+    color: #d3c4b1;
+}
+
+.analise__top {
+    font-size: 12px;
+    color: #f4be59;
+}

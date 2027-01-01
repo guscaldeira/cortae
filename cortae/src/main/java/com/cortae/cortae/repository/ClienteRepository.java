@@ -33,4 +33,6 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
                          @Param("desde") LocalDateTime desde,
                          @Param("busca") String busca,
                          Pageable pageable);
+
+    long countByBarbeariaIdAndDataCriacaoGreaterThanEqualAndDataCriacaoLessThan(Long barbeariaId, LocalDateTime inicio, LocalDateTime fim);
 }

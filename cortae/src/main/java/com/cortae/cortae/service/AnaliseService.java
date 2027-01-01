@@ -1,0 +1,134 @@
+package com.cortae.cortae.service;
+
+import com.cortae.cortae.dto.AnaliseBarbeiro;
+import com.cortae.cortae.dto.AnaliseDados;
+import com.cortae.cortae.dto.AnaliseServico;
+import com.cortae.cortae.dto.Periodo;
+import com.cortae.cortae.model.Agendamento;
+import com.cortae.cortae.model.Equipe;
+import com.cortae.cortae.repository.AgendamentoRepository;
+import com.cortae.cortae.repository.ClienteRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+public class AnaliseService {
+    
+    private static final int LIMITE_SERVICOS = 5;
+
+    private final AgendamentoRepository agendamentoRepository;
+    private final ClienteRepository clienteRepository;
+
+    public AnaliseService(AgendamentoRepository agendamentoRepository, ClienteRepository clienteRepository) {
+        this.agendamentoRepository = agendamentoRepository;
+        this.clienteRepository = clienteRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public AnaliseDados analisar(Long barbeariaId, Periodo periodo) {
+        LocalDate hoje = LocalDate.now();
+        LocalDate inicio = periodo.inicioDe(hoje);
+        LocalDate fim = periodo.somar(inicio, 1);
+        LocalDate inicioAnterior = periodo.somar(inicio, -1);
+        LocalDate fimAnterior = inicioAnterior.plusDays(ChronoUnit.DAYS.between(inicio, hoje) + 1);
+        if (fimAnterior.isAfter(inicio)) {
+            fimAnterior = inicio;
+        }
+
+        List<Agendamento> atuais = agendamentos(barbeariaId, inicio, fim);
+        List<Agendamento> anteriores = agendamentos(barbeariaId, inicioAnterior, fimAnterior);
+        List<Agendamento> concluidosAtuais = concluidos(atuais);
+        List<Agendamento> concluidosAnteriores = concluidos(anteriores);
+
+        BigDecimal faturamento = somar(concluidosAtuais);
+        BigDecimal faturamentoAnterior = somar(concluidosAnteriores);
+        BigDecimal ticket = media(faturamento, concluidosAtuais.size());
+        BigDecimal ticketAnterior = media(faturamentoAnterior, concluidosAnteriores.size());
+        long novosClientes = novosClientes(barbeariaId, inicio, fim);
+        long novosClientesAnterior = novosClientes(barbeariaId, inicioAnterior, fimAnterior);
+
+        return new AnaliseDados(
+                periodo,
+                faturamento,
+                variacao(faturamento, faturamentoAnterior),
+                ticket,
+                variacao(ticket, ticketAnterior),
+                novosClientes,
+                variacao(BigDecimal.valueOf(novosClientes), BigDecimal.valueOf(novosClientesAnterior)),
+                servicos(atuais),
+                barbeiros(concluidosAtuais));
+    }
+
+    private List<Agendamento> agendamentos(Long barbeariaId, LocalDate inicio, LocalDate fim) {
+        return agendamentoRepository.findDoPeriodo(barbeariaId, inicio.atStartOfDay(), fim.atStartOfDay());
+    }
+
+    private long novosClientes(Long barbeariaId, LocalDate inicio, LocalDate fim) {
+        return clienteRepository.countByBarbeariaIdAndDataCriacaoGreaterThanEqualAndDataCriacaoLessThan(barbeariaId, inicio.atStartOfDay(), fim.atStartOfDay());
+    }
+
+    private List<Agendamento> concluidos(List<Agendamento> agendamentos) {
+        return agendamentos.stream().filter(a -> a.getStatus() == Agendamento.Status.CONCLUIDO).toList();
+    }
+
+    private BigDecimal somar(List<Agendamento> agendamentos) {
+        return agendamentos.stream().map(Agendamento::getValorCobrado).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal media(BigDecimal total, int quantidade) {
+        if (quantidade == 0) {
+            return BigDecimal.ZERO;
+        }
+        return total.divide(BigDecimal.valueOf(quantidade), 2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal variacao(BigDecimal atual, BigDecimal anterior) {
+        if (anterior.signum() == 0) {
+            return null;
+        }
+        return atual.subtract(anterior).multiply(BigDecimal.valueOf(100)).divide(anterior, 1, RoundingMode.HALF_UP);
+    }
+
+    private List<AnaliseServico> servicos(List<Agendamento> agendamentos) {
+        Map<String, Long> contagem = agendamentos.stream()
+                .filter(a -> a.getStatus() != Agendamento.Status.CANCELADO)
+                .collect(Collectors.groupingBy(a -> a.getServico().getNome(), Collectors.counting()));
+        long maior = contagem.values().stream().mapToLong(Long::longValue).max().orElse(1);
+        return contagem.entrySet().stream()
+                .sorted(Comparator.comparing((Map.Entry<String, Long> e) -> e.getValue()).reversed().thenComparing(Map.Entry::getKey))
+                .limit(LIMITE_SERVICOS)
+                .map(e -> new AnaliseServico(e.getKey(), e.getValue(), (int) (e.getValue() * 100 / maior)))
+                .toList();
+    }
+
+    private List<AnaliseBarbeiro> barbeiros(List<Agendamento> concluidos) {
+        Map<Long, List<Agendamento>> porBarbeiro = concluidos.stream()
+                .collect(Collectors.groupingBy(a -> a.getBarbeiro().getId()));
+        BigDecimal maior = porBarbeiro.values().stream().map(this::somar).max(Comparator.naturalOrder()).orElse(BigDecimal.ZERO);
+        return porBarbeiro.values().stream()
+                .map(lista -> {
+                    Equipe barbeiro = lista.get(0).getBarbeiro();
+                    BigDecimal total = somar(lista);
+                    int percentual = maior.signum() == 0 ? 0 : total.multiply(BigDecimal.valueOf(100)).divide(maior, 0, RoundingMode.HALF_UP).intValue();
+                    return new AnaliseBarbeiro(barbeiro.getNome(), iniciais(barbeiro.getNome()), lista.size(), total, percentual);
+                })
+                .sorted(Comparator.comparing(AnaliseBarbeiro::getFaturamento).reversed())
+                .toList();
+    }
+
+    private String iniciais(String nome) {
+        String[] partes = nome.trim().split("\\s+");
+        String primeira = partes[0].substring(0, 1);
+        String ultima = partes.length > 1 ? partes[partes.length - 1].substring(0, 1) : "";
+        return (primeira + ultima).toUpperCase();
+    }
+}

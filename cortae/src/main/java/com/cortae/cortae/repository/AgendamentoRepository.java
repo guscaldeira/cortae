@@ -22,4 +22,7 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     Long barbeariaId, LocalDateTime inicioDoDia, LocalDateTime inicioDoDiaSeguinte, Agendamento.Status status
 );
     @Query("SELECT a FROM Agendamento a " + "WHERE a.barbeiro.id = :barbeiroId " + "AND a.dataHoraInicio < :novoFim " +"AND a.dataHoraFim > :novoInicio")List<Agendamento> findConflitosDeHorario(@Param("barbeiroId") Long barbeiroId, @Param("novoInicio") LocalDateTime novoInicio,@Param("novoFim") LocalDateTime novoFim);
+
+    @Query("SELECT a FROM Agendamento a JOIN FETCH a.servico JOIN FETCH a.barbeiro "+ "WHERE a.barbearia.id = :barbeariaId " + "AND a.dataHoraInicio >= :inicio AND a.dataHoraInicio < :fim")
+    List<Agendamento> findDoPeriodo(@Param("barbeariaId") Long barbeariaId, @Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
 }
