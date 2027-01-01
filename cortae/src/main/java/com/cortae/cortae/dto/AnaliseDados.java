@@ -19,4 +19,5 @@ public class AnaliseDados {
     private List<AnaliseServico> servicos;
     private List<AnaliseBarbeiro> barbeiros;
     private AnaliseGrafico grafico;
+    private AnalisePico pico;
 }

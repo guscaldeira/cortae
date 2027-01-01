@@ -116,6 +116,31 @@
 
             </div>
 
+            <section class="analise__painel" aria-labelledby="analise-pico-titulo">
+                <h2 class="analise__painel-titulo" id="analise-pico-titulo">Horários de Pico</h2>
+                <p class="analise__vazio" th:unless="${analise.pico.temDados}">Nenhum agendamento neste período.</p>
+                <div class="analise__pico" th:if="${analise.pico.temDados}" th:style="'--blocos:' + ${#lists.size(analise.pico.horas)}">
+                    <div class="analise__pico-linha analise__pico-horas" aria-hidden="true">
+                        <span></span>
+                        <span th:each="hora : ${analise.pico.horas}" th:text="${hora}">09h</span>
+                    </div>
+                    <div class="analise__pico-linha" th:each="linha : ${analise.pico.linhas}">
+                        <span class="analise__pico-dia" th:text="${linha.rotulo}">Seg</span>
+                        <div class="analise__celula" role="img"
+                             th:each="celula, i : ${linha.celulas}"
+                             th:with="texto=${linha.rotulo} + ', ' + ${analise.pico.faixas.get(i.index)} + ': ' + ${celula.quantidade} + (${celula.quantidade} == 1 ? ' agendamento' : ' agendamentos')"
+                             th:title="${texto}"
+                             th:attr="aria-label=${texto}"
+                             th:classappend="'analise-calor-' + ${celula.nivel}"></div>
+                    </div>
+                    <div class="analise__pico-legenda" aria-hidden="true">
+                        <span>Menos movimento</span>
+                        <div class="analise__celula" th:each="nivel : ${#numbers.sequence(0, 4)}" th:classappend="'analise-calor-' + ${nivel}"></div>
+                        <span>Mais movimento</span>
+                    </div>
+                </div>
+            </section>
+
         </div>
     </main>
     

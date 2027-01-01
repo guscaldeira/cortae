@@ -1,5 +1,8 @@
 package com.cortae.cortae.service;
 
+import com.cortae.cortae.dto.AnalisePico;
+import com.cortae.cortae.model.HorarioFuncionamento;
+import com.cortae.cortae.repository.HorarioFuncionamentoRepository;
 import com.cortae.cortae.dto.AnaliseBarbeiro;
 import com.cortae.cortae.dto.AnaliseDados;
 import com.cortae.cortae.dto.AnaliseServico;
@@ -27,13 +30,16 @@ import java.util.Arrays;
 public class AnaliseService {
     
     private static final int LIMITE_SERVICOS = 5;
-
+    
     private final AgendamentoRepository agendamentoRepository;
     private final ClienteRepository clienteRepository;
+    private final HorarioFuncionamentoRepository horarioFuncionamentoRepository;
+    private static final List<String> DIAS_DA_SEMANA = List.of("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom");
 
-    public AnaliseService(AgendamentoRepository agendamentoRepository, ClienteRepository clienteRepository) {
+    public AnaliseService(AgendamentoRepository agendamentoRepository, ClienteRepository clienteRepository, HorarioFuncionamentoRepository horarioFuncionamentoRepository) {
         this.agendamentoRepository = agendamentoRepository;
         this.clienteRepository = clienteRepository;
+        this.horarioFuncionamentoRepository = horarioFuncionamentoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -70,7 +76,8 @@ public class AnaliseService {
                 variacao(BigDecimal.valueOf(novosClientes), BigDecimal.valueOf(novosClientesAnterior)),
                 servicos(atuais),
                 barbeiros(concluidosAtuais),
-                grafico(periodo, inicio, hoje, concluidosAtuais, concluidos(anterioresCompletos)));
+                grafico(periodo, inicio, hoje, concluidosAtuais, concluidos(anterioresCompletos)),
+                pico(barbeariaId, atuais));
     }
 
     private List<Agendamento> agendamentos(Long barbeariaId, LocalDate inicio, LocalDate fim) {
@@ -169,5 +176,47 @@ public class AnaliseService {
             }
         }
         return soma;
+    }
+
+    private AnalisePico pico(Long barbeariaId, List<Agendamento> atuais) {
+        List<Agendamento> validos = atuais.stream().filter(a -> a.getStatus() != Agendamento.Status.CANCELADO).toList();
+        if (validos.isEmpty()) {
+            return new AnalisePico(List.of(), List.of(), List.of(), false);
+        }
+        int primeira = validos.stream().mapToInt(a -> a.getDataHoraInicio().getHour()).min().getAsInt();
+        int ultima = validos.stream().mapToInt(a -> a.getDataHoraInicio().getHour()).max().getAsInt();
+        for (HorarioFuncionamento h : horarioFuncionamentoRepository.findByBarbeariaId(barbeariaId)) {
+            if (h.isAberto() && h.getAbertura() != null && h.getFechamento() != null && h.getFechamento().isAfter(h.getAbertura())) {
+                primeira = Math.min(primeira, h.getAbertura().getHour());
+                ultima = Math.max(ultima, h.getFechamento().minusMinutes(1).getHour());
+            }
+        }
+        int blocos = (ultima - primeira) / 2 + 1;
+        long[][] contagem = new long[7][blocos];
+        long maximo = 0;
+        for (Agendamento a : validos) {
+            int dia = a.getDataHoraInicio().getDayOfWeek().getValue() - 1;
+            int bloco = (a.getDataHoraInicio().getHour() - primeira) / 2;
+            contagem[dia][bloco]++;
+            maximo = Math.max(maximo, contagem[dia][bloco]);
+        }
+        List<String> horas = new ArrayList<>();
+        List<String> faixas = new ArrayList<>();
+        for (int b = 0; b < blocos; b++) {
+            int inicioBloco = primeira + b * 2;
+            horas.add(String.format("%02dh", inicioBloco));
+            faixas.add(String.format("%02dh às %02dh", inicioBloco, (inicioBloco + 2) % 24));
+        }
+        List<AnalisePico.Linha> linhas = new ArrayList<>();
+        for (int d = 0; d < 7; d++) {
+            List<AnalisePico.Celula> celulas = new ArrayList<>();
+            for (int b = 0; b < blocos; b++) {
+                long quantidade = contagem[d][b];
+                int nivel = quantidade == 0 ? 0 : (int) Math.ceil(quantidade * 4.0 / maximo);
+                celulas.add(new AnalisePico.Celula(quantidade, nivel));
+            }
+            linhas.add(new AnalisePico.Linha(DIAS_DA_SEMANA.get(d), celulas));
+        }
+        return new AnalisePico(horas, faixas, linhas, true);
     }
 }
