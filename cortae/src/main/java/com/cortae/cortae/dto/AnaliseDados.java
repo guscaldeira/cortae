@@ -18,4 +18,5 @@ public class AnaliseDados {
     private BigDecimal variacaoClientes;
     private List<AnaliseServico> servicos;
     private List<AnaliseBarbeiro> barbeiros;
+    private AnaliseGrafico grafico;
 }

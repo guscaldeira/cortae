@@ -5,6 +5,9 @@ import lombok.Getter;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.IntStream;
 
 @Getter
 public enum Periodo {
@@ -42,6 +45,30 @@ public enum Periodo {
             case SEMANA -> dia.plusWeeks(quantidade);
             case MES -> dia.plusMonths(quantidade);
             case ANO -> dia.plusYears(quantidade);
+        };
+    }
+
+    public int quantidadeDePontos(LocalDate inicio) {
+        return switch (this) {
+            case SEMANA -> 7;
+            case MES -> inicio.lengthOfMonth();
+            case ANO -> 12;
+        };
+    }
+
+    public int indice(LocalDateTime momento) {
+        return switch (this) {
+            case SEMANA -> momento.getDayOfWeek().getValue() - 1;
+            case MES -> momento.getDayOfMonth() - 1;
+            case ANO -> momento.getMonthValue() - 1;
+        };
+    }
+
+    public List<String> rotulos(LocalDate inicio) {
+        return switch (this) {
+            case SEMANA -> List.of("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom");
+            case MES -> IntStream.rangeClosed(1, inicio.lengthOfMonth()).mapToObj(String::valueOf).toList();
+            case ANO -> List.of("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez");
         };
     }
 }

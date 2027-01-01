@@ -19,6 +19,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.cortae.cortae.dto.AnaliseGrafico;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 @Service
 public class AnaliseService {
@@ -46,6 +49,7 @@ public class AnaliseService {
 
         List<Agendamento> atuais = agendamentos(barbeariaId, inicio, fim);
         List<Agendamento> anteriores = agendamentos(barbeariaId, inicioAnterior, fimAnterior);
+        List<Agendamento> anterioresCompletos = agendamentos(barbeariaId, inicioAnterior, inicio);
         List<Agendamento> concluidosAtuais = concluidos(atuais);
         List<Agendamento> concluidosAnteriores = concluidos(anteriores);
 
@@ -65,7 +69,8 @@ public class AnaliseService {
                 novosClientes,
                 variacao(BigDecimal.valueOf(novosClientes), BigDecimal.valueOf(novosClientesAnterior)),
                 servicos(atuais),
-                barbeiros(concluidosAtuais));
+                barbeiros(concluidosAtuais),
+                grafico(periodo, inicio, hoje, concluidosAtuais, concluidos(anterioresCompletos)));
     }
 
     private List<Agendamento> agendamentos(Long barbeariaId, LocalDate inicio, LocalDate fim) {
@@ -130,5 +135,35 @@ public class AnaliseService {
         String primeira = partes[0].substring(0, 1);
         String ultima = partes.length > 1 ? partes[partes.length - 1].substring(0, 1) : "";
         return (primeira + ultima).toUpperCase();
+    }
+
+    private AnaliseGrafico grafico(Periodo periodo, LocalDate inicio, LocalDate hoje, List<Agendamento> atuais, List<Agendamento> anteriores) {
+        int pontos = periodo.quantidadeDePontos(inicio);
+        BigDecimal[] somaAtual = somarPorPonto(periodo, atuais, pontos);
+        BigDecimal[] somaAnterior = somarPorPonto(periodo, anteriores, pontos);
+        int ultimoPonto = periodo.indice(hoje.atStartOfDay());
+        List<BigDecimal> atual = new ArrayList<>();
+        List<BigDecimal> anterior = new ArrayList<>();
+        boolean temDados = false;
+        for (int i = 0; i < pontos; i++) {
+            atual.add(i <= ultimoPonto ? somaAtual[i] : null);
+            anterior.add(somaAnterior[i]);
+            if (somaAtual[i].signum() > 0 || somaAnterior[i].signum() > 0) {
+                temDados = true;
+            }
+        }
+        return new AnaliseGrafico(periodo.rotulos(inicio), atual, anterior, temDados);
+    }
+
+    private BigDecimal[] somarPorPonto(Periodo periodo, List<Agendamento> agendamentos, int pontos) {
+        BigDecimal[] soma = new BigDecimal[pontos];
+        Arrays.fill(soma, BigDecimal.ZERO);
+        for (Agendamento a : agendamentos) {
+            int indice = periodo.indice(a.getDataHoraInicio());
+            if (indice < pontos) {
+                soma[indice] = soma[indice].add(a.getValorCobrado());
+            }
+        }
+        return soma;
     }
 }

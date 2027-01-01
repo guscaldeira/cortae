@@ -70,6 +70,14 @@
 
             </section>
 
+            <section class="analise__painel" aria-labelledby="analise-grafico-titulo">
+                <h2 class="analise__painel-titulo" id="analise-grafico-titulo">Evolução do faturamento</h2>
+                <p class="analise__vazio" th:unless="${analise.grafico.temDados}">Nenhum atendimento concluído neste período nem no anterior.</p>
+                <div class="analise__grafico" th:if="${analise.grafico.temDados}">
+                    <canvas id="grafico-faturamento" role="img" aria-label="Gráfico de linhas com o faturamento do período atual comparado ao período anterior"></canvas>
+                </div>
+            </section>
+            
             <div class="analise__detalhes">
 
                 <section class="analise__painel" aria-labelledby="analise-servicos-titulo">
@@ -111,5 +119,10 @@
         </div>
     </main>
     
+    <script th:if="${analise.grafico.temDados}" th:inline="javascript">
+        window.analiseGrafico = /*[[${analise.grafico}]]*/ null;
+    </script>
+    <script th:if="${analise.grafico.temDados}" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/analise.js}"></script>
 </body>
 </html>

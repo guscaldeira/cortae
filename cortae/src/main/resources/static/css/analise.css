@@ -245,3 +245,8 @@
     font-size: 12px;
     color: #f4be59;
 }
+
+.analise__grafico {
+    position: relative;
+    height: 320px;
+}
