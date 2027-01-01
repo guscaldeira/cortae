@@ -138,7 +138,10 @@ public class AnaliseService {
     }
 
     private AnaliseGrafico grafico(Periodo periodo, LocalDate inicio, LocalDate hoje, List<Agendamento> atuais, List<Agendamento> anteriores) {
-        int pontos = periodo.quantidadeDePontos(inicio);
+        LocalDate inicioAnterior = periodo.somar(inicio, -1);
+        int pontosAtual = periodo.quantidadeDePontos(inicio);
+        int pontosAnterior = periodo.quantidadeDePontos(inicioAnterior);
+        int pontos = Math.max(pontosAtual, pontosAnterior);
         BigDecimal[] somaAtual = somarPorPonto(periodo, atuais, pontos);
         BigDecimal[] somaAnterior = somarPorPonto(periodo, anteriores, pontos);
         int ultimoPonto = periodo.indice(hoje.atStartOfDay());
@@ -146,13 +149,14 @@ public class AnaliseService {
         List<BigDecimal> anterior = new ArrayList<>();
         boolean temDados = false;
         for (int i = 0; i < pontos; i++) {
-            atual.add(i <= ultimoPonto ? somaAtual[i] : null);
-            anterior.add(somaAnterior[i]);
+            atual.add(i < pontosAtual && i <= ultimoPonto ? somaAtual[i] : null);
+            anterior.add(i < pontosAnterior ? somaAnterior[i] : null);
             if (somaAtual[i].signum() > 0 || somaAnterior[i].signum() > 0) {
                 temDados = true;
             }
         }
-        return new AnaliseGrafico(periodo.rotulos(inicio), atual, anterior, temDados);
+        LocalDate baseDosRotulos = pontosAnterior > pontosAtual ? inicioAnterior : inicio;
+        return new AnaliseGrafico(periodo.rotulos(baseDosRotulos), atual, anterior, temDados);
     }
 
     private BigDecimal[] somarPorPonto(Periodo periodo, List<Agendamento> agendamentos, int pontos) {
