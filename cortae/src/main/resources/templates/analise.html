@@ -32,7 +32,7 @@
                            th:classappend="${p == analise.periodo} ? 'analise__periodo-item--ativo'"
                            th:attr="aria-current=${p == analise.periodo} ? 'page'">Mês</a>
                     </nav>
-                    <button type="button" class="analise__exportar" disabled title="Em breve"><i class="bi bi-download" aria-hidden="true"></i>Exportar relatório</button>
+                    <a class="analise__exportar" th:href="@{/analise/exportar(periodo=${analise.periodo.codigo})}"><i class="bi bi-download" aria-hidden="true"></i>Exportar relatório</a>
                 </div>
             </header>
 

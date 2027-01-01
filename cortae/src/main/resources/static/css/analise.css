@@ -72,11 +72,7 @@
     border-radius: 8px;
     color: #f4be59;
     font: inherit;
-}
-
-.analise__exportar:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    text-decoration: none;
 }
 
 .analise__cards {
@@ -313,4 +309,9 @@
 
 .analise-calor-4 {
     background: #f4be59;
+}
+
+.analise__exportar:hover {
+    background: rgba(244, 190, 89, 0.1);
+    color: #ffd07a;
 }

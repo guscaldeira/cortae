@@ -13,6 +13,7 @@ import com.cortae.cortae.repository.AgendamentoRepository;
 import com.cortae.cortae.repository.ClienteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.format.DateTimeFormatter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -35,6 +36,9 @@ public class AnaliseService {
     private final ClienteRepository clienteRepository;
     private final HorarioFuncionamentoRepository horarioFuncionamentoRepository;
     private static final List<String> DIAS_DA_SEMANA = List.of("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom");
+
+    private static final DateTimeFormatter FORMATO_DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     public AnaliseService(AgendamentoRepository agendamentoRepository, ClienteRepository clienteRepository, HorarioFuncionamentoRepository horarioFuncionamentoRepository) {
         this.agendamentoRepository = agendamentoRepository;
@@ -218,5 +222,50 @@ public class AnaliseService {
             linhas.add(new AnalisePico.Linha(DIAS_DA_SEMANA.get(d), celulas));
         }
         return new AnalisePico(horas, faixas, linhas, true);
+    }
+
+    @Transactional(readOnly = true)
+    public String exportarCsv(Long barbeariaId, Periodo periodo) {
+        LocalDate inicio = periodo.inicioDe(LocalDate.now());
+        List<Agendamento> ordenados = agendamentos(barbeariaId, inicio, periodo.somar(inicio, 1)).stream()
+                .sorted(Comparator.comparing(Agendamento::getDataHoraInicio))
+                .toList();
+        StringBuilder csv = new StringBuilder("Data;Hora;Cliente;Serviço;Barbeiro;Status;Valor\r\n");
+        for (Agendamento a : ordenados) {
+            csv.append(String.join(";",
+                    a.getDataHoraInicio().format(FORMATO_DIA),
+                    a.getDataHoraInicio().format(FORMATO_HORA),
+                    celula(a.getCliente().getNome()),
+                    celula(a.getServico().getNome()),
+                    celula(a.getBarbeiro().getNome()),
+                    rotuloStatus(a.getStatus()),
+                    valor(a))).append("\r\n");
+        }
+        return csv.toString();
+    }
+
+    private String celula(String texto) {
+        String limpo = texto == null ? "" : texto.replace("\r", " ").replace("\n", " ");
+        if (!limpo.isEmpty() && "=+-@\t".indexOf(limpo.charAt(0)) >= 0) {
+            limpo = "'" + limpo;
+        }
+        return "\"" + limpo.replace("\"", "\"\"") + "\"";
+    }
+
+    private String valor(Agendamento agendamento) {
+        if (agendamento.getStatus() != Agendamento.Status.CONCLUIDO) {
+            return "";
+        }
+        return agendamento.getValorCobrado().setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
+    }
+
+    private String rotuloStatus(Agendamento.Status status) {
+        return switch (status) {
+            case PENDENTE -> "Pendente";
+            case CONFIRMADO -> "Confirmado";
+            case EM_PROGRESSO -> "Em progresso";
+            case CONCLUIDO -> "Concluído";
+            case CANCELADO -> "Cancelado";
+        };
     }
 }
